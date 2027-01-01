@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅の冒険手帳 - 古地図探訪録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<!-- Leaflet 地図ライブラリ -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root {
+  --ink: #322514;
+  --paper: #f4ecd8;
+  --paper-dark: #e5d8b8;
+  --line: #c4b087;
+  --accent: #8b2616; /* シーリングワックスの赤 */
+  --gold: #b38628;
+  --brass: #665026;
+  --fog: rgba(22, 17, 12, 0.88);
+  --font-hand: "Klee One", "Zen Old Mincho", serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: #2b2118;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.4), rgba(0,0,0,0.85)),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 4px);
+  font-family: var(--font-hand);
+  line-height: 1.6;
+}
+
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 12px 14px 80px;
+}
+
+/* 羊皮紙手帳コンテナ */
+.tome-book {
+  background: var(--paper);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(200, 170, 120, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(160, 120, 70, 0.25) 0%, transparent 50%),
+    linear-gradient(to right, rgba(0,0,0,0.08), transparent 20px, transparent calc(100% - 20px), rgba(0,0,0,0.12));
+  border: 4px double var(--brass);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.6), inset 0 0 45px rgba(130, 95, 45, 0.35);
+  border-radius: 12px;
+  padding: 18px 16px;
+  position: relative;
+}
+
+/* タイトルヘッダー */
+header {
+  text-align: center;
+  border-bottom: 2px dashed var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  position: relative;
+}
+header h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+}
+header .sub {
+  font-size: 12px;
+  color: var(--brass);
+}
+
+/* 踏破率ゲージ */
+.explore-bar-wrap {
+  background: #dfd0ab;
+  border: 1.5px solid var(--brass);
+  border-radius: 18px;
+  padding: 3px 4px;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+.explore-bar {
+  flex: 1;
+  height: 14px;
+  background: #c7b68e;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.explore-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #b38628, #e0b448, #8b2616);
+  transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.explore-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 古地図エリア */
+.map-frame {
+  position: relative;
+  border: 4px solid var(--brass);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  background: #3a2e22;
+}
+#map {
+  width: 100%;
+  height: 380px;
+  filter: sepia(0.85) contrast(1.15) brightness(0.9) hue-rotate(-15deg);
+}
+
+/* コンパスローズ装飾 */
+.compass-rose {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 500;
+  opacity: 0.75;
+  filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5));
+}
+
+/* 現在地へジャンプするボタン */
+.locate-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 500;
+  background: #ecdcb9;
+  border: 2px solid var(--brass);
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.locate-btn:active {
+  transform: translateY(1px);
+}
+
+/* 現在地（冒険者オーブ）マーカーのアニメーション */
+@keyframes playerPulse {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(41, 128, 185, 0.7); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 14px rgba(41, 128, 185, 0); }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(41, 128, 185, 0); }
+}
+.player-marker {
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 35% 35%, #5dade2, #2471a3 70%, #154360);
+  border: 2.5px solid #fffdf6;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  animation: playerPulse 1.8s infinite;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 10px;
+}
+
+/* カード共通 */
+.ancient-card {
+  background: rgba(255, 252, 243, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 16px 0;
+  box-shadow: 2px 3px 0 rgba(90, 70, 40, 0.15);
+  position: relative;
+}
+.ancient-card h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  border-left: 4px solid var(--accent);
+  padding-left: 8px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* スポット・タイムライン */
+.spot-item {
+  border-bottom: 1px dashed var(--line);
+  padding: 10px 0;
+}
+.spot-item:last-child { border-bottom: none; }
+.spot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.spot-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* 歴史・うんちくアコーディオン */
+.lore-box {
+  background: #f1e7cc;
+  border: 1px dashed var(--brass);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.lore-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--brass);
+  list-style: none;
+}
+.lore-box summary::-webkit-details-marker { display: none; }
+.lore-content {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dotted var(--line);
+}
+
+/* スタンプラリー・ミッション */
+.mission-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.mission-item.cleared {
+  background: #fdf5ea;
+  border-color: #d1957c;
+}
+
+/* 印章・スタンプ風バッジ */
+.stamp-seal {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  transform: rotate(-10deg);
+  background: rgba(255, 245, 240, 0.9);
+  box-shadow: 0 1px 3px rgba(139, 38, 22, 0.3);
+  user-select: none;
+}
+
+/* ボタン */
+button, .btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--brass);
+  background: #ecdcb9;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--brass);
+}
+button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--brass);
+}
+button.primary {
+  background: var(--accent);
+  color: #fffaf0;
+  border-color: #5c140a;
+  box-shadow: 0 2px 0 #5c140a;
+}
+
+/* ポラロイド写真スクラップ風 */
+.polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.polaroid {
+  background: #fffef9;
+  padding: 6px 6px 14px;
+  border: 1px solid #d4c8ab;
+  box-shadow: 2px 4px 10px rgba(0,0,0,0.18);
+  transform: rotate(var(--rot, -1deg));
+  text-align: center;
+}
+.polaroid img {
+  width: 100%;
+  height: 105px;
+  object-fit: cover;
+  display: block;
+}
+.polaroid-cap {
+  font-size: 11px;
+  margin-top: 6px;
+  line-height: 1.25;
+}
+
+/* アラート・光演出 */
+@keyframes unlockGlow {
+  0% { box-shadow: 0 0 0 0 rgba(224, 180, 72, 0.8); }
+  70% { box-shadow: 0 0 0 20px rgba(224, 180, 72, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 180, 72, 0); }
+}
+.unlocked-anim {
+  animation: unlockGlow 1.2s ease-out;
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="tome-book">
+    <header>
+      <div class="sub">📜 旅と歴史の冒険録 📜</div>
+      <h1 id="tripTitle">京都・東山 探訪記</h1>
+      <div class="sub" style="margin-top:2px">2027年 家族旅行編</div>
+
+      <!-- 踏破率（未開の霧を晴らした割合） -->
+      <div class="explore-bar-wrap">
+        <span class="explore-label">🧭 探索踏破率</span>
+        <div class="explore-bar">
+          <div id="fogFill" class="explore-fill"></div>
+        </div>
+        <span class="explore-label" id="fogPercent">0%</span>
+      </div>
+    </header>
+
+    <!-- 古地図＆霧演出 -->
+    <div class="map-frame" id="mapFrame">
+      <svg class="compass-rose" viewBox="0 0 100 100">
+        <polygon points="50,5 60,40 50,32 40,40" fill="#8b2616"/>
+        <polygon points="50,95 60,60 50,68 40,60" fill="#322514"/>
+        <polygon points="5,50 40,40 32,50 40,60" fill="#665026"/>
+        <polygon points="95,50 60,40 68,50 60,60" fill="#665026"/>
+        <circle cx="50" cy="50" r="6" fill="#b38628"/>
+      </svg>
+      <button type="button" class="locate-btn" onclick="locateUser(true)">
+        🧭 現在地へ
+      </button>
+      <div id="map"></div>
+    </div>
+    <div style="font-size:11px; color:var(--brass); text-align:right; margin-top:4px;">
+      ※青いオーブが冒険者（あなた）の現在地です。歩くと足元の霧も晴れていきます！
+    </div>
+
+    <!-- しおり＆歴史うんちく -->
+    <section class="ancient-card">
+      <h2>
+        <span>🏛️ 旅のしおり ＆ 歴史・うんちく帳</span>
+        <span style="font-size:12px; font-weight:normal;">全3拠点</span>
+      </h2>
+      <div id="spotsList"></div>
+    </section>
+
+    <!-- 旅の10大ミッション（スタンプラリー） -->
+    <section class="ancient-card">
+      <h2>
+        <span>🎯 旅の10大ミッション（スタンプラリー）</span>
+        <span id="missionScore" style="font-size:12px; color:var(--accent);">0 / 10 達成</span>
+      </h2>
+      <p style="font-size:12px; margin:0 0 10px; color:var(--brass);">
+        現地でミッションを達成してスタンプを集めよう！
+      </p>
+      <div id="missionsList"></div>
+    </section>
+
+    <!-- スクラップブック -->
+    <section class="ancient-card">
+      <h2>
+        <span>📷 旅の思い出スクラップ</span>
+        <label class="btn" style="cursor:pointer; padding:3px 8px; font-size:11px;">
+          ＋ 写真を貼る
+          <input type="file" id="photoInput" accept="image/*" style="display:none">
+        </label>
+      </h2>
+      <div id="polaroidList" class="polaroid-grid"></div>
+    </section>
+
+    <!-- 家族共有ボタン -->
+    <div style="text-align:center; margin-top:20px;">
+      <button type="button" class="primary" onclick="copyFamilyReport()">
+        💬 今の冒険の記録をLINE用にコピー
+      </button>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   1. 旅行・スポット・歴史うんちく・ミッションの初期データ
+   ============================================================ */
+const TRIP_DATA = {
+  title: "京都・東山 探訪記",
+  center: [34.998, 135.778],
+  zoom: 14,
+  spots: [
+    {
+      id: "spot-1",
+      name: "清水寺（音羽山）",
+      coords: [34.9948, 135.7850],
+      cleared: false,
+      desc: "舞台から見下ろす古都の絶景と、三本の霊水。",
+      lore: {
+        history: "延暦17年（798年）、坂上田村麻呂が建立。「清水の舞台」は釘を1本も使わない『懸造り（かけづくり）』という日本伝統の木組み構造で、最高13メートルの崖の上に建っています。",
+        trivia: "「清水の舞台から飛び降りる」ということわざは、江戸時代に願掛けとして実際に飛び降りる人が200人以上いた記録から生まれた言葉です（なんと85%以上が生還したとか！）。"
+      }
+    },
+    {
+      id: "spot-2",
+      name: "八坂庚申堂（やさかこうしんどう）",
+      coords: [34.9992, 135.7785],
+      cleared: false,
+      desc: "色鮮やかな「くくり猿」が揺れるフォトジェニックな名刹。",
+      lore: {
+        history: "日本最初の庚申信仰の霊場。本尊の青面金剛（しょうめんこんごう）は病気退散の守護神とされています。",
+        trivia: "カラフルなお手玉のようなものは「くくり猿」。手足を縛られて動けない猿を表し、「欲望を1つ我慢することで願いが1つ叶う」という教えが込められています。"
+      }
+    },
+    {
+      id: "spot-3",
+      name: "八坂神社（祇園さん）",
+      coords: [35.0037, 135.7785],
+      cleared: false,
+      desc: "全国の祇園社の総本社。厄除け・美御前社の美容水。",
+      lore: {
+        history: "斉明天皇2年（656年）創建と伝わる古社。素戔嗚尊（スサノオノミコト）を祀り、平安時代に疫病が流行した際に御霊会を行ったのが「祇園祭」の発祥です。",
+        trivia: "境内にある「美御前社（うつくしごぜんしゃ）」から湧き出る『美容水』を肌に2〜3滴つけると、身も心も美しくなるといわれ舞妓さんも参拝します。"
+      }
+    }
+  ],
+  missions: [
+    { id: "m1", text: "清水の舞台を真下から見上げて木組みの迫力を確認する", cleared: false },
+    { id: "m2", text: "音羽の滝の3つの水（健康・学業・縁結び）の意味を調べる", cleared: false },
+    { id: "m3", text: "八坂庚申堂でカラフルなくくり猿の前で家族写真を撮る", cleared: false },
+    { id: "m4", text: "産寧坂（三年坂）の石段で転ばないよう慎重に歩く", cleared: false },
+    { id: "m5", text: "八坂神社の美御前社で「美容水」を指先につけて美肌祈願", cleared: false },
+    { id: "m6", text: "ご当地の八ツ橋または抹茶スイーツを味わう", cleared: false },
+    { id: "m7", text: "路地裏の古い京町家で「犬矢来（いぬやらい）」を見つける", cleared: false },
+    { id: "m8", text: "寺社の屋根に魔除けの「鍾馗（しょうき）さん」を発見する", cleared: false },
+    { id: "m9", text: "人力車の車夫さんの掛け声に笑顔で手を振り返す", cleared: false },
+    { id: "m10", text: "本日一番お気に入りの景色をスクラップブックに保存する", cleared: false }
+  ]
+};
+
+const loadState = () => {
+  try {
+    const s = localStorage.getItem("tabi_adventure_data");
+    return s ? JSON.parse(s) : TRIP_DATA;
+  } catch(e) { return TRIP_DATA; }
+};
+const saveState = (data) => {
+  localStorage.setItem("tabi_adventure_data", JSON.stringify(data));
+};
+
+let appData = loadState();
+let scraps = JSON.parse(localStorage.getItem("tabi_scraps") || "[]");
+
+/* ============================================================
+   2. 地図 ＆ 現在地GPS連動 ＆ RPG風フォグ演出
+   ============================================================ */
+let map;
+let fogLayer;
+let spotMarkers = {};
+let playerMarker = null;
+let userCoords = null; // [lat, lng]
+
+function initMap() {
+  map = L.map("map", {
+    zoomControl: false,
+    attributionControl: false
+  }).setView(appData.center, appData.zoom);
+
+  // オープンストリートマップ（タイル）
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18
+  }).addTo(map);
+
+  // スポットマーカー配置
+  appData.spots.forEach(spot => {
+    const iconHtml = `<div style="
+      background:${spot.cleared ? '#8b2616' : '#665026'};
+      color:#fff; border:2px solid #ecdcb9; border-radius:50%;
+      width:28px; height:28px; display:grid; place-items:center;
+      font-size:12px; font-weight:bold; box-shadow:0 3px 6px rgba(0,0,0,0.4);
+    ">${spot.cleared ? '★' : '？'}</div>`;
+
+    const markerIcon = L.divIcon({
+      className: 'custom-pin',
+      html: iconHtml,
+      iconSize: [28, 28]
+    });
+
+    const marker = L.marker(spot.coords, { icon: markerIcon }).addTo(map);
+    marker.bindPopup(`<b>${spot.name}</b><br>${spot.desc}`);
+    spotMarkers[spot.id] = marker;
+  });
+
+  // 霧レイヤー初期化
+  renderFogOfWar();
+
+  // ★ 起動時に現在地を取得・追従開始
+  startTrackingLocation();
+}
+
+/**
+ * 現在地の取得とリアルタイム追従
+ */
+function startTrackingLocation() {
+  if (!navigator.geolocation) {
+    console.warn("この端末は位置情報に対応していません。");
+    return;
+  }
+
+  // 1. まず初回取得して現在地にスッと移動
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userCoords = [pos.coords.latitude, pos.coords.longitude];
+      updatePlayerMarker(userCoords);
+      map.setView(userCoords, 15, { animate: true });
+      renderFogOfWar(); // 足元の霧を晴らす
+    },
+    err => {
+      console.warn("位置情報の取得に失敗（または拒否）：", err.message);
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+
+  // 2. 移動に合わせて追従（watchPosition）
+  navigator.geolocation.watchPosition(
+    pos => {
+      userCoords = [pos.coords.latitude, pos.coords.longitude];
+      updatePlayerMarker(userCoords);
+      renderFogOfWar(); // 歩いた場所の霧も晴らす
+    },
+    null,
+    { enableHighAccuracy: true, maximumAge: 5000 }
+  );
+}
+
+/**
+ * 冒険者マーカーの描画・更新
+ */
+function updatePlayerMarker(latlng) {
+  if (!playerMarker) {
+    const icon = L.divIcon({
+      className: 'player-icon-wrap',
+      html: `<div class="player-marker">★</div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    });
+    playerMarker = L.marker(latlng, { icon }).addTo(map);
+    playerMarker.bindPopup("<b>冒険者（あなた）</b><br>現在地");
+  } else {
+    playerMarker.setLatLng(latlng);
+  }
+}
+
+/**
+ * 「現在地へ」ボタンを押したときの処理
+ */
+function locateUser(showNotice = false) {
+  if (userCoords) {
+    map.setView(userCoords, 16, { animate: true });
+    if (playerMarker) playerMarker.openPopup();
+  } else {
+    if (showNotice) alert("現在地を取得中、または位置情報が許可されていません。ブラウザの位置情報をオンにしてください。");
+  }
+}
+
+/**
+ * 霧レイヤーの描画（踏破拠点 ＋ プレイヤーの足元の霧が晴れる）
+ */
+function renderFogOfWar() {
+  if (fogLayer) { map.removeLayer(fogLayer); }
+
+  const FogCanvasLayer = L.Layer.extend({
+    onAdd: function(m) {
+      this._map = m;
+      this._canvas = L.DomUtil.create('canvas', 'leaflet-fog-layer');
+      this._canvas.style.position = 'absolute';
+      this._canvas.style.top = 0;
+      this._canvas.style.left = 0;
+      this._canvas.style.pointerEvents = 'none';
+      this._canvas.style.zIndex = 400;
+      m.getPanes().overlayPane.appendChild(this._canvas);
+      m.on('move resize', this._draw, this);
+      this._draw();
+    },
+    onRemove: function(m) {
+      m.getPanes().overlayPane.removeChild(this._canvas);
+      m.off('move resize', this._draw, this);
+    },
+    _draw: function() {
+      const c = this._canvas;
+      const m = this._map;
+      const size = m.getSize();
+      const bounds = m.getBounds();
+      const topLeft = m.latLngToLayerPoint(bounds.getNorthWest());
+
+      c.width = size.x;
+      c.height = size.y;
+      L.DomUtil.setPosition(c, topLeft);
+
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, size.x, size.y);
+
+      // 1. 全体を暗い霧で覆う
+      ctx.fillStyle = "rgba(25, 20, 15, 0.85)";
+      ctx.fillRect(0, 0, size.x, size.y);
+
+      // 2. くり抜き処理
+      ctx.globalCompositeOperation = 'destination-out';
+
+      // ① 踏破した観光スポットの周囲をくり抜く（半径110px）
+      appData.spots.forEach(spot => {
+        if (spot.cleared) {
+          const pt = m.latLngToContainerPoint(spot.coords);
+          const radius = 110;
+          const grad = ctx.createRadialGradient(pt.x, pt.y, 10, pt.x, pt.y, radius);
+          grad.addColorStop(0, 'rgba(0,0,0,1)');
+          grad.addColorStop(0.7, 'rgba(0,0,0,0.85)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // ② ★冒険者の現在地の周囲もくり抜く（半径90pxの視界）
+      if (userCoords) {
+        const pPt = m.latLngToContainerPoint(userCoords);
+        const pRadius = 90;
+        const pGrad = ctx.createRadialGradient(pPt.x, pPt.y, 10, pPt.x, pPt.y, pRadius);
+        pGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        pGrad.addColorStop(0.65, 'rgba(0,0,0,0.85)');
+        pGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.arc(pPt.x, pPt.y, pRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  });
+
+  fogLayer = new FogCanvasLayer();
+  map.addLayer(fogLayer);
+}
+
+/* ============================================================
+   3. スポット・歴史うんちく・踏破判定
+   ============================================================ */
+function renderSpots() {
+  const container = document.getElementById("spotsList");
+  container.innerHTML = appData.spots.map(spot => `
+    <div class="spot-item">
+      <div class="spot-header">
+        <div>
+          <span class="spot-title">${spot.cleared ? '💮 ' : '📍 '}${spot.name}</span>
+          <div style="font-size:12px; color:var(--brass);">${spot.desc}</div>
+        </div>
+        <div>
+          <button type="button" class="${spot.cleared ? '' : 'primary'}" onclick="toggleSpotClear('${spot.id}')">
+            ${spot.cleared ? '踏破済 ↺' : '訪れた！（踏破）'}
+          </button>
+        </div>
+      </div>
+
+      <!-- 歴史・うんちくアコーディオン -->
+      <details class="lore-box">
+        <summary>📖 歴史と雑学・教養の書</summary>
+        <div class="lore-content">
+          <strong>【歴史・由来】</strong><br>${spot.lore.history}<br><br>
+          <strong>【知っておきたい教養・うんちく】</strong><br>${spot.lore.trivia}
+        </div>
+      </details>
+    </div>
+  `).join("");
+
+  updateExploreProgress();
+}
+
+function toggleSpotClear(spotId) {
+  const spot = appData.spots.find(s => s.id === spotId);
+  if (!spot) return;
+
+  spot.cleared = !spot.cleared;
+  saveState(appData);
+
+  // マーカーアイコン更新
+  const marker = spotMarkers[spot.id];
+  if (marker) {
+    const iconHtml = `<div style="
+      background:${spot.cleared ? '#8b2616' : '#665026'};
+      color:#fff; border:2px solid #ecdcb9; border-radius:50%;
+      width:28px; height:28px; display:grid; place-items:center;
+      font-size:12px; font-weight:bold; box-shadow:0 3px 6px rgba(0,0,0,0.4);
+    ">${spot.cleared ? '★' : '？'}</div>`;
+    marker.setIcon(L.divIcon({ className: 'custom-pin', html: iconHtml, iconSize: [28,28] }));
+  }
+
+  // 光のエフェクト
+  if (spot.cleared) {
+    const frame = document.getElementById("mapFrame");
+    frame.classList.add("unlocked-anim");
+    setTimeout(() => frame.classList.remove("unlocked-anim"), 1300);
+    map.panTo(spot.coords);
+  }
+
+  renderFogOfWar();
+  renderSpots();
+}
+
+function updateExploreProgress() {
+  const total = appData.spots.length;
+  const cleared = appData.spots.filter(s => s.cleared).length;
+  const pct = Math.round((cleared / total) * 100);
+
+  document.getElementById("fogFill").style.width = pct + "%";
+  document.getElementById("fogPercent").textContent = pct + "%";
+}
+
+/* ============================================================
+   4. 旅の10大ミッション（スタンプラリー）
+   ============================================================ */
+function renderMissions() {
+  const container = document.getElementById("missionsList");
+  const clearedCount = appData.missions.filter(m => m.cleared).length;
+
+  document.getElementById("missionScore").textContent = `${clearedCount} / ${appData.missions.length} 達成`;
+
+  container.innerHTML = appData.missions.map((m, idx) => `
+    <div class="mission-item ${m.cleared ? 'cleared' : ''}">
+      <div style="font-size:13px; flex:1;">
+        <strong>第${idx + 1}問：</strong> ${m.text}
+      </div>
+      <div>
+        ${m.cleared 
+          ? `<div class="stamp-seal" onclick="toggleMission('${m.id}')" title="タップで取消">踏破</div>`
+          : `<button type="button" onclick="toggleMission('${m.id}')">達成！</button>`
+        }
+      </div>
+    </div>
+  `).join("");
+}
+
+function toggleMission(missionId) {
+  const m = appData.missions.find(x => x.id === missionId);
+  if (!m) return;
+  m.cleared = !m.cleared;
+  saveState(appData);
+  renderMissions();
+}
+
+/* ============================================================
+   5. スクラップブック（写真思い出保存）
+   ============================================================ */
+document.getElementById("photoInput").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const memo = prompt("この思い出のひとことメモを入力：", "素敵な景色！");
+  if (memo === null) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const maxW = 500;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      scraps.unshift({
+        id: Date.now(),
+        dataUrl: canvas.toDataURL("image/jpeg", 0.75),
+        memo: memo.trim() || "旅の思い出",
+        rot: (Math.random() * 6 - 3).toFixed(1)
+      });
+      localStorage.setItem("tabi_scraps", JSON.stringify(scraps));
+      renderScraps();
+    };
+    img.src = evt.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderScraps() {
+  const box = document.getElementById("polaroidList");
+  if (!scraps.length) {
+    box.innerHTML = `<div style="font-size:12px; color:var(--brass); grid-column:1/-1;">まだ写真がありません。「＋写真を貼る」から旅の思い出を追加できます。</div>`;
+    return;
+  }
+  box.innerHTML = scraps.map(s => `
+    <div class="polaroid" style="--rot: ${s.rot}deg;">
+      <img src="${s.dataUrl}" alt="思い出">
+      <div class="polaroid-cap">${s.memo}</div>
+    </div>
+  `).join("");
+}
+
+/* ============================================================
+   6. 家族用LINEレポート出力
+   ============================================================ */
+function copyFamilyReport() {
+  const clearedSpots = appData.spots.filter(s => s.cleared).map(s => `・${s.name}`).join("\n") || "（まだなし）";
+  const clearedMissions = appData.missions.filter(m => m.cleared).map(m => `💮 ${m.text}`).join("\n") || "（まだなし）";
+  const pct = document.getElementById("fogPercent").textContent;
+
+  const txt = `📜【${appData.title}】冒険進捗レポート\n` +
+    `🧭 現在の探索踏破率：${pct}\n\n` +
+    `【踏破した拠点】\n${clearedSpots}\n\n` +
+    `【達成したミッション】\n${clearedMissions}\n\n` +
+    `家族みんなで次の目的地へ出発しよう！`;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => alert("LINE用テキストをコピーしました！家族に送ってみよう。"));
+  } else {
+    alert(txt);
+  }
+}
+
+// 起動
+window.addEventListener("DOMContentLoaded", () => {
+  initMap();
+  renderSpots();
+  renderMissions();
+  renderScraps();
+});
+</script>
+</body>
+</html>
