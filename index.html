@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>旅の冒険手帳 - 古地図探訪録</title>
+<title>旅の冒険手帳 - 古地図探訪＆プランナー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
-<!-- Leaflet 地図ライブラリ -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -17,10 +16,10 @@
   --paper: #f4ecd8;
   --paper-dark: #e5d8b8;
   --line: #c4b087;
-  --accent: #8b2616; /* シーリングワックスの赤 */
+  --accent: #8b2616;
   --gold: #b38628;
   --brass: #665026;
-  --fog: rgba(22, 17, 12, 0.88);
+  --forest: #2e5a36;
   --font-hand: "Klee One", "Zen Old Mincho", serif;
 }
 
@@ -31,44 +30,42 @@ body {
   color: var(--ink);
   background-color: #2b2118;
   background-image: 
-    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.4), rgba(0,0,0,0.85)),
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.35), rgba(0,0,0,0.85)),
     repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 4px);
   font-family: var(--font-hand);
   line-height: 1.6;
 }
 
 main {
-  max-width: 800px;
+  max-width: 820px;
   margin: 0 auto;
-  padding: 12px 14px 80px;
+  padding: 10px 10px 90px;
 }
 
 /* 羊皮紙手帳コンテナ */
 .tome-book {
   background: var(--paper);
   background-image: 
-    radial-gradient(circle at 10% 20%, rgba(200, 170, 120, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 10% 20%, rgba(200, 170, 120, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 90% 80%, rgba(160, 120, 70, 0.25) 0%, transparent 50%),
-    linear-gradient(to right, rgba(0,0,0,0.08), transparent 20px, transparent calc(100% - 20px), rgba(0,0,0,0.12));
+    linear-gradient(to right, rgba(0,0,0,0.07), transparent 16px, transparent calc(100% - 16px), rgba(0,0,0,0.1));
   border: 4px double var(--brass);
-  box-shadow: 0 12px 35px rgba(0,0,0,0.6), inset 0 0 45px rgba(130, 95, 45, 0.35);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.6), inset 0 0 40px rgba(130, 95, 45, 0.3);
   border-radius: 12px;
-  padding: 18px 16px;
+  padding: 16px 14px;
   position: relative;
 }
 
-/* タイトルヘッダー */
 header {
   text-align: center;
   border-bottom: 2px dashed var(--line);
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  position: relative;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 header h1 {
   margin: 0;
-  font-size: 24px;
-  letter-spacing: 0.1em;
+  font-size: 22px;
+  letter-spacing: 0.08em;
   color: var(--accent);
   text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
 }
@@ -82,20 +79,19 @@ header .sub {
   background: #dfd0ab;
   border: 1.5px solid var(--brass);
   border-radius: 18px;
-  padding: 3px 4px;
-  margin: 10px 0;
+  padding: 3px 6px;
+  margin: 8px 0 4px;
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
 }
 .explore-bar {
   flex: 1;
-  height: 14px;
+  height: 12px;
   background: #c7b68e;
   border-radius: 10px;
   overflow: hidden;
-  position: relative;
 }
 .explore-fill {
   height: 100%;
@@ -106,9 +102,42 @@ header .sub {
 .explore-label {
   font-size: 11px;
   font-weight: 700;
-  color: var(--ink);
   white-space: nowrap;
 }
+
+/* ナビゲーションタブ */
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--brass);
+  padding-bottom: 8px;
+}
+.tab-btn {
+  flex: 1 1 auto;
+  min-width: 72px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 7px 6px;
+  border: 1.5px solid var(--brass);
+  border-radius: 8px;
+  background: #e8dab7;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 0 2px 0 var(--brass);
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: #fffaf0;
+  border-color: #5c140a;
+  box-shadow: 0 2px 0 #5c140a;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
 /* 古地図エリア */
 .map-frame {
@@ -121,29 +150,29 @@ header .sub {
 }
 #map {
   width: 100%;
-  height: 380px;
+  height: 360px;
   filter: sepia(0.85) contrast(1.15) brightness(0.9) hue-rotate(-15deg);
 }
-
-/* コンパスローズ装飾 */
 .compass-rose {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 44px;
-  height: 44px;
+  top: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
   pointer-events: none;
   z-index: 500;
-  opacity: 0.75;
-  filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5));
+  opacity: 0.78;
 }
-
-/* 現在地へジャンプするボタン */
-.locate-btn {
+.map-controls {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.map-ctl-btn {
   background: #ecdcb9;
   border: 2px solid var(--brass);
   border-radius: 20px;
@@ -153,15 +182,9 @@ header .sub {
   color: var(--ink);
   box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.locate-btn:active {
-  transform: translateY(1px);
 }
 
-/* 現在地（冒険者オーブ）マーカーのアニメーション */
+/* 冒険者マーカー */
 @keyframes playerPulse {
   0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(41, 128, 185, 0.7); }
   70% { transform: scale(1.15); box-shadow: 0 0 0 14px rgba(41, 128, 185, 0); }
@@ -183,40 +206,147 @@ header .sub {
 
 /* カード共通 */
 .ancient-card {
-  background: rgba(255, 252, 243, 0.75);
+  background: rgba(255, 252, 243, 0.78);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 14px;
-  margin: 16px 0;
+  padding: 13px;
+  margin: 14px 0;
   box-shadow: 2px 3px 0 rgba(90, 70, 40, 0.15);
-  position: relative;
 }
 .ancient-card h2 {
   margin: 0 0 10px;
-  font-size: 17px;
+  font-size: 16px;
   border-left: 4px solid var(--accent);
   padding-left: 8px;
   color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-/* スポット・タイムライン */
-.spot-item {
-  border-bottom: 1px dashed var(--line);
-  padding: 10px 0;
+/* フォーム入力 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
 }
-.spot-item:last-child { border-bottom: none; }
+.field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brass);
+  margin-bottom: 3px;
+}
+input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+/* クイックタグ */
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 10px;
+}
+.chip-btn {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 14px;
+  border: 1px solid var(--brass);
+  background: #f3e8ce;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ボタン */
+button, .btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--brass);
+  background: #ecdcb9;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--brass);
+}
+button:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--brass); }
+button.primary {
+  background: var(--accent);
+  color: #fffaf0;
+  border-color: #5c140a;
+  box-shadow: 0 2px 0 #5c140a;
+}
+button.forest {
+  background: var(--forest);
+  color: #fffaf0;
+  border-color: #1c3a22;
+  box-shadow: 0 2px 0 #1c3a22;
+}
+button.mini {
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+/* タイムライン（しおり） */
+.day-header {
+  background: #e5d5b0;
+  border-left: 4px solid var(--gold);
+  padding: 5px 10px;
+  font-weight: 700;
+  font-size: 13.5px;
+  border-radius: 4px;
+  margin: 12px 0 8px;
+}
+.transit-leg {
+  margin: 4px 0 4px 12px;
+  padding: 4px 10px;
+  border-left: 2px dashed var(--brass);
+  font-size: 11.5px;
+  color: #5a4629;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.spot-item {
+  background: rgba(255,255,255,0.65);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 6px;
+}
+.spot-item.cleared {
+  background: #fdf6e9;
+  border-color: #c98f7a;
+}
 .spot-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
 }
-.spot-title {
-  font-size: 15px;
-  font-weight: 700;
+.time-badge {
+  display: inline-block;
+  background: var(--brass);
+  color: #fffdf6;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  margin-right: 4px;
 }
 
 /* 歴史・うんちくアコーディオン */
@@ -224,9 +354,9 @@ header .sub {
   background: #f1e7cc;
   border: 1px dashed var(--brass);
   border-radius: 6px;
-  padding: 8px 10px;
-  margin-top: 6px;
-  font-size: 12.5px;
+  padding: 6px 9px;
+  margin-top: 8px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .lore-box summary {
@@ -242,7 +372,37 @@ header .sub {
   border-top: 1px dotted var(--line);
 }
 
-/* スタンプラリー・ミッション */
+/* 提案プランカード */
+.plan-card {
+  background: #fffdf6;
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 10px rgba(80,60,30,0.12);
+}
+.plan-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #fff;
+  margin-bottom: 6px;
+}
+.plan-preview-list {
+  font-size: 12px;
+  margin: 8px 0;
+  padding-left: 0;
+  list-style: none;
+}
+.plan-preview-list li {
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--line);
+}
+
+/* ミッション */
 .mission-item {
   display: flex;
   align-items: center;
@@ -250,7 +410,7 @@ header .sub {
   gap: 8px;
   padding: 8px;
   border-radius: 6px;
-  background: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.65);
   border: 1px solid var(--line);
   margin-bottom: 6px;
 }
@@ -258,62 +418,37 @@ header .sub {
   background: #fdf5ea;
   border-color: #d1957c;
 }
-
-/* 印章・スタンプ風バッジ */
 .stamp-seal {
   font-size: 11px;
   font-weight: 700;
   color: var(--accent);
   border: 2px solid var(--accent);
   border-radius: 50%;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   display: inline-grid;
   place-items: center;
   transform: rotate(-10deg);
   background: rgba(255, 245, 240, 0.9);
-  box-shadow: 0 1px 3px rgba(139, 38, 22, 0.3);
-  user-select: none;
-}
-
-/* ボタン */
-button, .btn {
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1.5px solid var(--brass);
-  background: #ecdcb9;
-  color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--brass);
-}
-button:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--brass);
-}
-button.primary {
-  background: var(--accent);
-  color: #fffaf0;
-  border-color: #5c140a;
-  box-shadow: 0 2px 0 #5c140a;
+  flex-shrink: 0;
 }
 
-/* ポラロイド写真スクラップ風 */
+/* スクラップブック */
 .polaroid-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
   gap: 12px;
   margin-top: 10px;
 }
 .polaroid {
   background: #fffef9;
-  padding: 6px 6px 14px;
+  padding: 6px 6px 12px;
   border: 1px solid #d4c8ab;
   box-shadow: 2px 4px 10px rgba(0,0,0,0.18);
   transform: rotate(var(--rot, -1deg));
   text-align: center;
+  position: relative;
 }
 .polaroid img {
   width: 100%;
@@ -327,14 +462,20 @@ button.primary {
   line-height: 1.25;
 }
 
-/* アラート・光演出 */
 @keyframes unlockGlow {
-  0% { box-shadow: 0 0 0 0 rgba(224, 180, 72, 0.8); }
+  0% { box-shadow: 0 0 0 0 rgba(224, 180, 72, 0.85); }
   70% { box-shadow: 0 0 0 20px rgba(224, 180, 72, 0); }
   100% { box-shadow: 0 0 0 0 rgba(224, 180, 72, 0); }
 }
-.unlocked-anim {
-  animation: unlockGlow 1.2s ease-out;
+.unlocked-anim { animation: unlockGlow 1.2s ease-out; }
+
+.loading-box {
+  text-align: center;
+  padding: 18px;
+  background: #efe4c8;
+  border: 1px dashed var(--brass);
+  border-radius: 8px;
+  font-size: 13px;
 }
 </style>
 </head>
@@ -343,235 +484,469 @@ button.primary {
 <main>
   <div class="tome-book">
     <header>
-      <div class="sub">📜 旅と歴史の冒険録 📜</div>
+      <div class="sub">📜 古地図と知識の冒険記 📜</div>
       <h1 id="tripTitle">京都・東山 探訪記</h1>
-      <div class="sub" style="margin-top:2px">2027年 家族旅行編</div>
+      <div class="sub" id="tripMeta" style="margin-top:2px">日程未設定 ・ 自由探検モード</div>
 
-      <!-- 踏破率（未開の霧を晴らした割合） -->
       <div class="explore-bar-wrap">
-        <span class="explore-label">🧭 探索踏破率</span>
-        <div class="explore-bar">
-          <div id="fogFill" class="explore-fill"></div>
-        </div>
+        <span class="explore-label">🧭 踏破率</span>
+        <div class="explore-bar"><div id="fogFill" class="explore-fill"></div></div>
         <span class="explore-label" id="fogPercent">0%</span>
       </div>
     </header>
 
-    <!-- 古地図＆霧演出 -->
-    <div class="map-frame" id="mapFrame">
-      <svg class="compass-rose" viewBox="0 0 100 100">
-        <polygon points="50,5 60,40 50,32 40,40" fill="#8b2616"/>
-        <polygon points="50,95 60,60 50,68 40,60" fill="#322514"/>
-        <polygon points="5,50 40,40 32,50 40,60" fill="#665026"/>
-        <polygon points="95,50 60,40 68,50 60,60" fill="#665026"/>
-        <circle cx="50" cy="50" r="6" fill="#b38628"/>
-      </svg>
-      <button type="button" class="locate-btn" onclick="locateUser(true)">
-        🧭 現在地へ
-      </button>
-      <div id="map"></div>
-    </div>
-    <div style="font-size:11px; color:var(--brass); text-align:right; margin-top:4px;">
-      ※青いオーブが冒険者（あなた）の現在地です。歩くと足元の霧も晴れていきます！
-    </div>
+    <!-- タブメニュー -->
+    <nav class="tab-nav">
+      <button type="button" class="tab-btn active" onclick="switchTab('mapTab', this)">🗺️ 地図＆しおり</button>
+      <button type="button" class="tab-btn" onclick="switchTab('planTab', this)">🧭 プラン検索・提案</button>
+      <button type="button" class="tab-btn" onclick="switchTab('missionTab', this)">🎯 10大ミッション</button>
+      <button type="button" class="tab-btn" onclick="switchTab('scrapTab', this)">📷 スクラップ帳</button>
+      <button type="button" class="tab-btn" onclick="switchTab('shareTab', this)">👨‍👩‍👧‍👦 家族共有</button>
+    </nav>
 
-    <!-- しおり＆歴史うんちく -->
-    <section class="ancient-card">
-      <h2>
-        <span>🏛️ 旅のしおり ＆ 歴史・うんちく帳</span>
-        <span style="font-size:12px; font-weight:normal;">全3拠点</span>
-      </h2>
-      <div id="spotsList"></div>
-    </section>
-
-    <!-- 旅の10大ミッション（スタンプラリー） -->
-    <section class="ancient-card">
-      <h2>
-        <span>🎯 旅の10大ミッション（スタンプラリー）</span>
-        <span id="missionScore" style="font-size:12px; color:var(--accent);">0 / 10 達成</span>
-      </h2>
-      <p style="font-size:12px; margin:0 0 10px; color:var(--brass);">
-        現地でミッションを達成してスタンプを集めよう！
-      </p>
-      <div id="missionsList"></div>
-    </section>
-
-    <!-- スクラップブック -->
-    <section class="ancient-card">
-      <h2>
-        <span>📷 旅の思い出スクラップ</span>
-        <label class="btn" style="cursor:pointer; padding:3px 8px; font-size:11px;">
-          ＋ 写真を貼る
-          <input type="file" id="photoInput" accept="image/*" style="display:none">
+    <!-- ==========================================
+         タブ1：地図＆しおり（冒険のメイン画面）
+         ========================================== -->
+    <section id="mapTab" class="tab-panel active">
+      <div class="map-frame" id="mapFrame">
+        <svg class="compass-rose" viewBox="0 0 100 100">
+          <polygon points="50,5 60,40 50,32 40,40" fill="#8b2616"/>
+          <polygon points="50,95 60,60 50,68 40,60" fill="#322514"/>
+          <polygon points="5,50 40,40 32,50 40,60" fill="#665026"/>
+          <polygon points="95,50 60,40 68,50 60,60" fill="#665026"/>
+          <circle cx="50" cy="50" r="6" fill="#b38628"/>
+        </svg>
+        <div class="map-controls">
+          <button type="button" class="map-ctl-btn" onclick="locateUser(true)">🧭 現在地へ</button>
+          <button type="button" class="map-ctl-btn" onclick="fitAllSpots()">🗺️ 旅全体を見る</button>
+        </div>
+        <div id="map"></div>
+      </div>
+      <div style="font-size:11px; color:var(--brass); display:flex; justify-content:space-between; margin-top:4px; flex-wrap:wrap; gap:4px;">
+        <span>※青いオーブが現在地。歩いた軌跡と踏破拠点の霧が晴れます！</span>
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="toggleTrail" checked onchange="renderTrailAndFog()"> 軌跡を残す
         </label>
-      </h2>
-      <div id="polaroidList" class="polaroid-grid"></div>
+      </div>
+
+      <!-- しおり＆歴史うんちく -->
+      <div class="ancient-card">
+        <h2>
+          <span>🏛️ 旅のしおり ＆ 歴史・教養帳</span>
+          <button type="button" class="mini" onclick="openAddSpotModal()">＋ スポット追加</button>
+        </h2>
+        <div id="spotsList"></div>
+      </div>
     </section>
 
-    <!-- 家族共有ボタン -->
-    <div style="text-align:center; margin-top:20px;">
-      <button type="button" class="primary" onclick="copyFamilyReport()">
-        💬 今の冒険の記録をLINE用にコピー
-      </button>
-    </div>
+    <!-- ==========================================
+         タブ2：目的地検索＆旅程・移動手段提案
+         ========================================== -->
+    <section id="planTab" class="tab-panel">
+      <div class="ancient-card">
+        <h2><span>🔍 目的地を検索して旅を計画する</span></h2>
+        <p style="font-size:12px; margin:0 0 8px; color:var(--brass);">
+          行きたい街や観光地を入れると、周辺の名所や歴史うんちくを自動で調べ、時間と移動手段に合わせたプランを複数提案します！
+        </p>
+
+        <div class="field">
+          <label>目的地・エリア名（例：鎌倉、金沢、伊勢、川越、太宰府、日光など）</label>
+          <input type="text" id="searchDestInput" placeholder="行きたい場所を入力..." value="鎌倉">
+        </div>
+
+        <div class="quick-chips">
+          <span style="font-size:11px; color:var(--brass);">人気エリア：</span>
+          <button type="button" class="chip-btn" onclick="setDest('鎌倉')">鎌倉</button>
+          <button type="button" class="chip-btn" onclick="setDest('金沢')">金沢</button>
+          <button type="button" class="chip-btn" onclick="setDest('川越')">川越</button>
+          <button type="button" class="chip-btn" onclick="setDest('箱根')">箱根</button>
+          <button type="button" class="chip-btn" onclick="setDest('日光')">日光</button>
+          <button type="button" class="chip-btn" onclick="setDest('奈良公園')">奈良</button>
+          <button type="button" class="chip-btn" onclick="setDest('倉敷')">倉敷</button>
+          <button type="button" class="chip-btn" onclick="setDest('尾道')">尾道</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>📅 出発日</label>
+            <input type="date" id="planDate">
+          </div>
+          <div class="field">
+            <label>🗓️ 日数</label>
+            <select id="planDays">
+              <option value="1" selected>日帰り（1日）</option>
+              <option value="2">1泊2日（2日間）</option>
+              <option value="3">2泊3日（3日間）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>⏰ 出発時間（各日）</label>
+            <input type="time" id="planStartTime" value="09:30">
+          </div>
+          <div class="field">
+            <label>🏁 到着/終了目標時間</label>
+            <input type="time" id="planEndTime" value="17:30">
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>🚦 提案してほしい移動手段</label>
+          <select id="planTransport">
+            <option value="compare" selected>すべて比較提案（車・電車バス・徒歩の3パターン）</option>
+            <option value="car">🚗 車・ドライブ中心（王道 / 歴史探訪 / ゆったり）</option>
+            <option value="transit">🚃 電車・バス公共交通中心（王道 / 歴史探訪 / ゆったり）</option>
+            <option value="walk">🚶 徒歩・散策中心（王道 / 歴史探訪 / ゆったり）</option>
+          </select>
+        </div>
+
+        <button type="button" class="primary" style="width:100%; padding:10px; font-size:14px;" onclick="searchAndGeneratePlans()">
+          🧭 目的地を調べて旅行プランを提案してもらう！
+        </button>
+      </div>
+
+      <!-- 提案結果表示エリア -->
+      <div id="planResultsArea"></div>
+    </section>
+
+    <!-- ==========================================
+         タブ3：旅の10大ミッション（スタンプラリー）
+         ========================================== -->
+    <section id="missionTab" class="tab-panel">
+      <div class="ancient-card">
+        <h2>
+          <span>🎯 旅の10大ミッション</span>
+          <span id="missionScore" style="font-size:12px; color:var(--accent);">0 / 10 達成</span>
+        </h2>
+        <p style="font-size:12px; margin:0 0 10px; color:var(--brass);">
+          プランを採用すると目的地と移動手段に合わせたミッションが自動生成されます！手動で書き換えもOK。
+        </p>
+        <div id="missionsList"></div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button type="button" class="mini" onclick="addCustomMission()">＋ ミッションを追加</button>
+          <button type="button" class="mini" onclick="regenerateMissionsFromCurrent()">🔄 今のしおりから10個作り直す</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ4：スクラップブック
+         ========================================== -->
+    <section id="scrapTab" class="tab-panel">
+      <div class="ancient-card">
+        <h2>
+          <span>📷 旅の思い出スクラップブック</span>
+          <label class="btn" style="cursor:pointer; padding:4px 10px; font-size:11.5px;">
+            ＋ 写真を貼る
+            <input type="file" id="photoInput" accept="image/*" style="display:none">
+          </label>
+        </h2>
+        <p style="font-size:12px; margin:0 0 8px; color:var(--brass);">
+          撮った写真やひとことメモをポラロイド風に保存できます（位置情報があるときは場所も記録されます）。
+        </p>
+        <div id="polaroidList" class="polaroid-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ5：家族共有・データ管理
+         ========================================== -->
+    <section id="shareTab" class="tab-panel">
+      <div class="ancient-card">
+        <h2><span>💬 家族とプラン・冒険記録を共有</span></h2>
+        <p style="font-size:12px; margin:0 0 10px; color:var(--brass);">
+          作った「しおり・行程・ミッション」を家族のスマホにもそのまま共有できます！
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="primary" onclick="copyFamilyReport()">
+            💬 LINE用：しおり＆冒険進捗レポートをコピー
+          </button>
+          <button type="button" class="forest" onclick="copyShareUrl()">
+            🔗 家族に同じ「しおり＆ミッション」を送るURLをコピー
+          </button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button type="button" onclick="exportBackupJson()" style="flex:1;">💾 データファイル保存 (JSON)</button>
+            <label class="btn" style="flex:1; text-align:center;">
+              📂 データファイル読込
+              <input type="file" accept=".json" onchange="importBackupJson(event)" style="display:none">
+            </label>
+          </div>
+          <button type="button" onclick="clearTrail()" style="margin-top:6px;">
+            👣 歩いた軌跡（足跡）だけリセット
+          </button>
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 
 <script>
 /* ============================================================
-   1. 旅行・スポット・歴史うんちく・ミッションの初期データ
+   1. 初期データと状態管理
    ============================================================ */
-const TRIP_DATA = {
+const STORAGE_KEY = "tabi_adventure_v2";
+const SCRAP_KEY = "tabi_scraps_v2";
+
+const DEFAULT_DATA = {
   title: "京都・東山 探訪記",
-  center: [34.998, 135.778],
+  areaName: "京都",
+  startDate: new Date().toISOString().slice(0, 10),
+  days: 1,
+  startTime: "09:30",
+  endTime: "16:30",
+  transportMode: "walk",
+  center: [34.999, 135.780],
   zoom: 14,
+  trailCoords: [], // 歩いた軌跡 [[lat, lng], ...]
   spots: [
     {
       id: "spot-1",
+      day: 1,
+      arriveTime: "09:30",
+      departTime: "11:00",
+      transitNote: "旅のスタート地点",
+      transitMode: "walk",
       name: "清水寺（音羽山）",
       coords: [34.9948, 135.7850],
       cleared: false,
       desc: "舞台から見下ろす古都の絶景と、三本の霊水。",
       lore: {
-        history: "延暦17年（798年）、坂上田村麻呂が建立。「清水の舞台」は釘を1本も使わない『懸造り（かけづくり）』という日本伝統の木組み構造で、最高13メートルの崖の上に建っています。",
-        trivia: "「清水の舞台から飛び降りる」ということわざは、江戸時代に願掛けとして実際に飛び降りる人が200人以上いた記録から生まれた言葉です（なんと85%以上が生還したとか！）。"
+        history: "延暦17年（798年）に坂上田村麻呂が建立。「清水の舞台」は釘を1本も使わない『懸造り』という木組み構造で、高さ約13メートルの崖の上に建っています。",
+        trivia: "「清水の舞台から飛び降りる」ということわざは、江戸時代に願掛けで実際に飛び降りた人が200人以上いた実話に由来します（生存率は約85%だったとか！）。"
       }
     },
     {
       id: "spot-2",
+      day: 1,
+      arriveTime: "11:20",
+      departTime: "12:15",
+      transitNote: "🚶 徒歩 約20分（約0.8km・三年坂経由）",
+      transitMode: "walk",
       name: "八坂庚申堂（やさかこうしんどう）",
       coords: [34.9992, 135.7785],
       cleared: false,
-      desc: "色鮮やかな「くくり猿」が揺れるフォトジェニックな名刹。",
+      desc: "色鮮やかな「くくり猿」が揺れる古刹。",
       lore: {
-        history: "日本最初の庚申信仰の霊場。本尊の青面金剛（しょうめんこんごう）は病気退散の守護神とされています。",
-        trivia: "カラフルなお手玉のようなものは「くくり猿」。手足を縛られて動けない猿を表し、「欲望を1つ我慢することで願いが1つ叶う」という教えが込められています。"
+        history: "日本最初の庚申信仰の霊場。本尊の青面金剛は病気退散・厄除けの守護神として信仰されてきました。",
+        trivia: "カラフルなお手玉のような「くくり猿」は手足を縛られた猿の姿で、『欲望を1つ我慢すると願いが1つ叶う』という教えを表しています。"
       }
     },
     {
       id: "spot-3",
+      day: 1,
+      arriveTime: "12:30",
+      departTime: "14:00",
+      transitNote: "🚶 徒歩 約15分（約0.6km）",
+      transitMode: "walk",
       name: "八坂神社（祇園さん）",
       coords: [35.0037, 135.7785],
       cleared: false,
-      desc: "全国の祇園社の総本社。厄除け・美御前社の美容水。",
+      desc: "全国の祇園社の総本社。厄除けと美容水。",
       lore: {
-        history: "斉明天皇2年（656年）創建と伝わる古社。素戔嗚尊（スサノオノミコト）を祀り、平安時代に疫病が流行した際に御霊会を行ったのが「祇園祭」の発祥です。",
-        trivia: "境内にある「美御前社（うつくしごぜんしゃ）」から湧き出る『美容水』を肌に2〜3滴つけると、身も心も美しくなるといわれ舞妓さんも参拝します。"
+        history: "斉明天皇2年（656年）創建と伝わる古社。平安時代に疫病退散を祈った御霊会が日本三大祭『祇園祭』の始まりです。",
+        trivia: "境内の美御前社から湧く『美容水』を肌に2〜3滴つけると身も心も美しくなるといわれ、祇園の舞妓さんも参拝に訪れます。"
       }
     }
   ],
   missions: [
     { id: "m1", text: "清水の舞台を真下から見上げて木組みの迫力を確認する", cleared: false },
     { id: "m2", text: "音羽の滝の3つの水（健康・学業・縁結び）の意味を調べる", cleared: false },
-    { id: "m3", text: "八坂庚申堂でカラフルなくくり猿の前で家族写真を撮る", cleared: false },
+    { id: "m3", text: "八坂庚申堂でカラフルなくくり猿の前で写真を撮る", cleared: false },
     { id: "m4", text: "産寧坂（三年坂）の石段で転ばないよう慎重に歩く", cleared: false },
-    { id: "m5", text: "八坂神社の美御前社で「美容水」を指先につけて美肌祈願", cleared: false },
+    { id: "m5", text: "八坂神社の美御前社で「美容水」を指先につけてみる", cleared: false },
     { id: "m6", text: "ご当地の八ツ橋または抹茶スイーツを味わう", cleared: false },
     { id: "m7", text: "路地裏の古い京町家で「犬矢来（いぬやらい）」を見つける", cleared: false },
     { id: "m8", text: "寺社の屋根に魔除けの「鍾馗（しょうき）さん」を発見する", cleared: false },
-    { id: "m9", text: "人力車の車夫さんの掛け声に笑顔で手を振り返す", cleared: false },
-    { id: "m10", text: "本日一番お気に入りの景色をスクラップブックに保存する", cleared: false }
+    { id: "m9", text: "歴史うんちくを1つ読んで家族にクイズを出す", cleared: false },
+    { id: "m10", text: "本日一番お気に入りの景色をスクラップ帳に残す", cleared: false }
   ]
 };
 
-const loadState = () => {
+function escapeHTML(str) {
+  return String(str || "").replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
+}
+
+function loadState() {
+  // URL共有パラメータ(?plan=...)があれば優先読み込み
   try {
-    const s = localStorage.getItem("tabi_adventure_data");
-    return s ? JSON.parse(s) : TRIP_DATA;
-  } catch(e) { return TRIP_DATA; }
-};
-const saveState = (data) => {
-  localStorage.setItem("tabi_adventure_data", JSON.stringify(data));
-};
+    const hash = location.hash;
+    if (hash && hash.startsWith("#plan=")) {
+      const encoded = hash.slice(6);
+      const jsonStr = decodeURIComponent(escape(atob(encoded)));
+      const shared = JSON.parse(jsonStr);
+      if (shared && shared.spots && confirm(`共有された旅行プラン「${shared.title}」を読み込みますか？\n（※現在のしおりは上書きされます）`)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shared));
+        history.replaceState(null, "", location.pathname + location.search);
+        return shared;
+      }
+    }
+  } catch (e) { console.warn("共有URL解析失敗", e); }
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
 
 let appData = loadState();
-let scraps = JSON.parse(localStorage.getItem("tabi_scraps") || "[]");
+if (!Array.isArray(appData.trailCoords)) appData.trailCoords = [];
+let scraps = JSON.parse(localStorage.getItem(SCRAP_KEY) || "[]");
 
 /* ============================================================
-   2. 地図 ＆ 現在地GPS連動 ＆ RPG風フォグ演出
+   2. タブ切り替え
+   ============================================================ */
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId)?.classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+
+  if (tabId === "mapTab" && map) {
+    setTimeout(() => {
+      map.invalidateSize();
+      renderFogOfWar();
+    }, 100);
+  }
+}
+
+/* ============================================================
+   3. 地図 ＆ 現在地GPS ＆ 軌跡 ＆ フォグ・オブ・ウォー
    ============================================================ */
 let map;
 let fogLayer;
 let spotMarkers = {};
+let routeLine = null;
+let trailLine = null;
 let playerMarker = null;
-let userCoords = null; // [lat, lng]
+let userCoords = null;
 
 function initMap() {
-  map = L.map("map", {
-    zoomControl: false,
-    attributionControl: false
-  }).setView(appData.center, appData.zoom);
+  const center = appData.center || [35.0, 135.77];
+  map = L.map("map", { zoomControl: false, attributionControl: false }).setView(center, appData.zoom || 14);
 
-  // オープンストリートマップ（タイル）
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18
-  }).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+  rebuildMapOverlays();
+  startTrackingLocation();
+}
+
+function rebuildMapOverlays() {
+  // 既存マーカー・線を消去
+  Object.values(spotMarkers).forEach(m => map.removeLayer(m));
+  spotMarkers = {};
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  if (trailLine) { map.removeLayer(trailLine); trailLine = null; }
+
+  // しおりの予定ルート（破線）を描画
+  const latlngs = appData.spots.filter(s => Array.isArray(s.coords)).map(s => s.coords);
+  if (latlngs.length >= 2) {
+    routeLine = L.polyline(latlngs, {
+      color: '#8b2616',
+      weight: 3,
+      dashArray: '6, 8',
+      opacity: 0.75
+    }).addTo(map);
+  }
 
   // スポットマーカー配置
-  appData.spots.forEach(spot => {
+  appData.spots.forEach((spot, idx) => {
+    if (!Array.isArray(spot.coords)) return;
     const iconHtml = `<div style="
       background:${spot.cleared ? '#8b2616' : '#665026'};
       color:#fff; border:2px solid #ecdcb9; border-radius:50%;
       width:28px; height:28px; display:grid; place-items:center;
-      font-size:12px; font-weight:bold; box-shadow:0 3px 6px rgba(0,0,0,0.4);
-    ">${spot.cleared ? '★' : '？'}</div>`;
+      font-size:11px; font-weight:bold; box-shadow:0 3px 6px rgba(0,0,0,0.45);
+    ">${spot.cleared ? '★' : (idx + 1)}</div>`;
 
-    const markerIcon = L.divIcon({
-      className: 'custom-pin',
-      html: iconHtml,
-      iconSize: [28, 28]
-    });
+    const marker = L.marker(spot.coords, {
+      icon: L.divIcon({ className: 'custom-pin', html: iconHtml, iconSize: [28, 28] })
+    }).addTo(map);
 
-    const marker = L.marker(spot.coords, { icon: markerIcon }).addTo(map);
-    marker.bindPopup(`<b>${spot.name}</b><br>${spot.desc}`);
+    marker.bindPopup(`<b>${idx + 1}. ${escapeHTML(spot.name)}</b><br>${escapeHTML(spot.arriveTime || "")}頃〜<br>${escapeHTML(spot.desc)}`);
     spotMarkers[spot.id] = marker;
   });
 
-  // 霧レイヤー初期化
-  renderFogOfWar();
-
-  // ★ 起動時に現在地を取得・追従開始
-  startTrackingLocation();
+  renderTrailAndFog();
 }
 
-/**
- * 現在地の取得とリアルタイム追従
- */
-function startTrackingLocation() {
-  if (!navigator.geolocation) {
-    console.warn("この端末は位置情報に対応していません。");
-    return;
+function renderTrailAndFog() {
+  if (trailLine) { map.removeLayer(trailLine); trailLine = null; }
+  const showTrail = document.getElementById("toggleTrail")?.checked ?? true;
+  if (showTrail && appData.trailCoords.length >= 2) {
+    trailLine = L.polyline(appData.trailCoords, {
+      color: '#2471a3',
+      weight: 4,
+      opacity: 0.85
+    }).addTo(map);
   }
+  renderFogOfWar();
+}
 
-  // 1. まず初回取得して現在地にスッと移動
+function startTrackingLocation() {
+  if (!navigator.geolocation) return;
+
   navigator.geolocation.getCurrentPosition(
     pos => {
       userCoords = [pos.coords.latitude, pos.coords.longitude];
       updatePlayerMarker(userCoords);
+      recordTrailPoint(userCoords);
       map.setView(userCoords, 15, { animate: true });
-      renderFogOfWar(); // 足元の霧を晴らす
+      renderTrailAndFog();
     },
-    err => {
-      console.warn("位置情報の取得に失敗（または拒否）：", err.message);
-    },
+    err => console.warn("位置情報:", err.message),
     { enableHighAccuracy: true, timeout: 10000 }
   );
 
-  // 2. 移動に合わせて追従（watchPosition）
   navigator.geolocation.watchPosition(
     pos => {
       userCoords = [pos.coords.latitude, pos.coords.longitude];
       updatePlayerMarker(userCoords);
-      renderFogOfWar(); // 歩いた場所の霧も晴らす
+      if (recordTrailPoint(userCoords)) {
+        renderTrailAndFog();
+      } else {
+        renderFogOfWar();
+      }
     },
     null,
     { enableHighAccuracy: true, maximumAge: 5000 }
   );
 }
 
-/**
- * 冒険者マーカーの描画・更新
- */
+function recordTrailPoint(coords) {
+  const showTrail = document.getElementById("toggleTrail")?.checked ?? true;
+  if (!showTrail) return false;
+  const list = appData.trailCoords;
+  if (list.length === 0) {
+    list.push(coords);
+    saveState();
+    return true;
+  }
+  const last = list[list.length - 1];
+  const distKm = calcDistanceKm(last[0], last[1], coords[0], coords[1]);
+  if (distKm >= 0.04) { // 40m以上移動したら軌跡を追加
+    list.push(coords);
+    if (list.length > 500) list.shift();
+    saveState();
+    return true;
+  }
+  return false;
+}
+
+function clearTrail() {
+  if (!confirm("これまで記録した歩いた軌跡（青い線）をリセットしますか？")) return;
+  appData.trailCoords = userCoords ? [userCoords] : [];
+  saveState();
+  renderTrailAndFog();
+  alert("軌跡をリセットしました。");
+}
+
 function updatePlayerMarker(latlng) {
   if (!playerMarker) {
     const icon = L.divIcon({
@@ -580,30 +955,33 @@ function updatePlayerMarker(latlng) {
       iconSize: [22, 22],
       iconAnchor: [11, 11]
     });
-    playerMarker = L.marker(latlng, { icon }).addTo(map);
+    playerMarker = L.marker(latlng, { icon, zIndexOffset: 1000 }).addTo(map);
     playerMarker.bindPopup("<b>冒険者（あなた）</b><br>現在地");
   } else {
     playerMarker.setLatLng(latlng);
   }
 }
 
-/**
- * 「現在地へ」ボタンを押したときの処理
- */
 function locateUser(showNotice = false) {
   if (userCoords) {
     map.setView(userCoords, 16, { animate: true });
     if (playerMarker) playerMarker.openPopup();
-  } else {
-    if (showNotice) alert("現在地を取得中、または位置情報が許可されていません。ブラウザの位置情報をオンにしてください。");
+  } else if (showNotice) {
+    alert("現在地を取得中、またはブラウザの位置情報が許可されていません。");
   }
 }
 
-/**
- * 霧レイヤーの描画（踏破拠点 ＋ プレイヤーの足元の霧が晴れる）
- */
+function fitAllSpots() {
+  const pts = appData.spots.filter(s => Array.isArray(s.coords)).map(s => s.coords);
+  if (userCoords) pts.push(userCoords);
+  if (pts.length > 0) {
+    map.fitBounds(L.latLngBounds(pts), { padding: [35, 35], maxZoom: 15 });
+  }
+}
+
 function renderFogOfWar() {
-  if (fogLayer) { map.removeLayer(fogLayer); }
+  if (!map) return;
+  if (fogLayer) map.removeLayer(fogLayer);
 
   const FogCanvasLayer = L.Layer.extend({
     onAdd: function(m) {
@@ -615,12 +993,12 @@ function renderFogOfWar() {
       this._canvas.style.pointerEvents = 'none';
       this._canvas.style.zIndex = 400;
       m.getPanes().overlayPane.appendChild(this._canvas);
-      m.on('move resize', this._draw, this);
+      m.on('move resize zoomend', this._draw, this);
       this._draw();
     },
     onRemove: function(m) {
       m.getPanes().overlayPane.removeChild(this._canvas);
-      m.off('move resize', this._draw, this);
+      m.off('move resize zoomend', this._draw, this);
     },
     _draw: function() {
       const c = this._canvas;
@@ -635,45 +1013,34 @@ function renderFogOfWar() {
 
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, size.x, size.y);
-
-      // 1. 全体を暗い霧で覆う
-      ctx.fillStyle = "rgba(25, 20, 15, 0.85)";
+      ctx.fillStyle = "rgba(24, 19, 14, 0.84)";
       ctx.fillRect(0, 0, size.x, size.y);
 
-      // 2. くり抜き処理
       ctx.globalCompositeOperation = 'destination-out';
 
-      // ① 踏破した観光スポットの周囲をくり抜く（半径110px）
-      appData.spots.forEach(spot => {
-        if (spot.cleared) {
-          const pt = m.latLngToContainerPoint(spot.coords);
-          const radius = 110;
-          const grad = ctx.createRadialGradient(pt.x, pt.y, 10, pt.x, pt.y, radius);
-          grad.addColorStop(0, 'rgba(0,0,0,1)');
-          grad.addColorStop(0.7, 'rgba(0,0,0,0.85)');
-          grad.addColorStop(1, 'rgba(0,0,0,0)');
+      const punchHole = (coords, radius) => {
+        const pt = m.latLngToContainerPoint(coords);
+        if (pt.x < -radius || pt.y < -radius || pt.x > size.x + radius || pt.y > size.y + radius) return;
+        const grad = ctx.createRadialGradient(pt.x, pt.y, radius * 0.1, pt.x, pt.y, radius);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.68, 'rgba(0,0,0,0.85)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      };
 
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      // 1. 踏破済みスポットの霧を晴らす
+      appData.spots.forEach(s => { if (s.cleared && s.coords) punchHole(s.coords, 110); });
+
+      // 2. 歩いた軌跡沿いの霧も晴らす
+      appData.trailCoords.forEach((pt, idx) => {
+        if (idx % 2 === 0 || idx === appData.trailCoords.length - 1) punchHole(pt, 55);
       });
 
-      // ② ★冒険者の現在地の周囲もくり抜く（半径90pxの視界）
-      if (userCoords) {
-        const pPt = m.latLngToContainerPoint(userCoords);
-        const pRadius = 90;
-        const pGrad = ctx.createRadialGradient(pPt.x, pPt.y, 10, pPt.x, pPt.y, pRadius);
-        pGrad.addColorStop(0, 'rgba(0,0,0,1)');
-        pGrad.addColorStop(0.65, 'rgba(0,0,0,0.85)');
-        pGrad.addColorStop(1, 'rgba(0,0,0,0)');
-
-        ctx.fillStyle = pGrad;
-        ctx.beginPath();
-        ctx.arc(pPt.x, pPt.y, pRadius, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // 3. 現在地の霧を晴らす
+      if (userCoords) punchHole(userCoords, 95);
 
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -684,96 +1051,579 @@ function renderFogOfWar() {
 }
 
 /* ============================================================
-   3. スポット・歴史うんちく・踏破判定
+   4. しおり・スポット表示・歴史うんちく・踏破切替
    ============================================================ */
-function renderSpots() {
+function renderHeaderAndSpots() {
+  document.getElementById("tripTitle").textContent = appData.title || "旅の冒険記";
+  const modeLabels = { car: "🚗 車移動", transit: "🚃 公共交通", walk: "🚶 徒歩散策" };
+  document.getElementById("tripMeta").textContent =
+    `${appData.startDate || "日程未設定"}〜（${appData.days || 1}日間） ・ ${appData.startTime || "09:30"}〜${appData.endTime || "17:30"} ・ ${modeLabels[appData.transportMode] || "自由探検"}`;
+
   const container = document.getElementById("spotsList");
-  container.innerHTML = appData.spots.map(spot => `
-    <div class="spot-item">
-      <div class="spot-header">
-        <div>
-          <span class="spot-title">${spot.cleared ? '💮 ' : '📍 '}${spot.name}</span>
-          <div style="font-size:12px; color:var(--brass);">${spot.desc}</div>
-        </div>
-        <div>
-          <button type="button" class="${spot.cleared ? '' : 'primary'}" onclick="toggleSpotClear('${spot.id}')">
-            ${spot.cleared ? '踏破済 ↺' : '訪れた！（踏破）'}
-          </button>
-        </div>
-      </div>
+  if (!appData.spots.length) {
+    container.innerHTML = `<p style="font-size:12.5px; color:var(--brass);">まだスポットがありません。「🧭 プラン検索・提案」タブから目的地を検索してみましょう！</p>`;
+    updateExploreProgress();
+    return;
+  }
 
-      <!-- 歴史・うんちくアコーディオン -->
-      <details class="lore-box">
-        <summary>📖 歴史と雑学・教養の書</summary>
-        <div class="lore-content">
-          <strong>【歴史・由来】</strong><br>${spot.lore.history}<br><br>
-          <strong>【知っておきたい教養・うんちく】</strong><br>${spot.lore.trivia}
-        </div>
-      </details>
-    </div>
-  `).join("");
+  let html = "";
+  let currentDay = 0;
 
+  appData.spots.forEach((spot, idx) => {
+    const dayNum = spot.day || 1;
+    if (dayNum !== currentDay) {
+      currentDay = dayNum;
+      html += `<div class="day-header">📅 ${dayNum}日目の行程</div>`;
+    }
+
+    // 移動区間表示（2つ目以降 or メモがある場合）
+    if (idx > 0 && spot.transitNote) {
+      const prev = appData.spots[idx - 1];
+      const gmUrl = buildGoogleMapsDirUrl(prev.coords, spot.coords, spot.transitMode || appData.transportMode);
+      html += `
+        <div class="transit-leg">
+          <span>${escapeHTML(spot.transitNote)}</span>
+          ${gmUrl ? `<a href="${gmUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none;">🗺️ ルート案内 ↗</a>` : ""}
+        </div>`;
+    }
+
+    const wikiUrl = `https://ja.wikipedia.org/wiki/${encodeURIComponent(spot.wikiTitle || spot.name.split("（")[0])}`;
+    html += `
+      <div class="spot-item ${spot.cleared ? 'cleared' : ''}">
+        <div class="spot-header">
+          <div style="flex:1;">
+            <div>
+              ${spot.arriveTime ? `<span class="time-badge">${escapeHTML(spot.arriveTime)}${spot.departTime ? '〜' + escapeHTML(spot.departTime) : ''}</span>` : ''}
+              <strong style="font-size:14.5px;">${spot.cleared ? '💮 ' : `${idx + 1}. `}${escapeHTML(spot.name)}</strong>
+            </div>
+            <div style="font-size:12px; color:var(--brass); margin-top:2px;">${escapeHTML(spot.desc)}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
+            <button type="button" class="mini ${spot.cleared ? '' : 'primary'}" onclick="toggleSpotClear('${spot.id}')">
+              ${spot.cleared ? '踏破済 ↺' : '訪れた！(踏破)'}
+            </button>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini" onclick="focusSpot('${spot.id}')" title="地図で見る">📍</button>
+              <button type="button" class="mini" onclick="removeSpot('${spot.id}')" title="削除">🗑</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="lore-box">
+          <summary>📖 歴史と雑学・教養の書（タップで開く）</summary>
+          <div class="lore-content">
+            <strong>【歴史・解説】</strong><br>${escapeHTML(spot.lore?.history || "現地の案内板や建物に隠された歴史を探してみよう。")}<br><br>
+            <strong>【旅の教養・うんちくポイント】</strong><br>${escapeHTML(spot.lore?.trivia || "建築の細部や地形に注目すると、なぜこの場所に作られたかが見えてきます。")}<br>
+            <div style="margin-top:6px; text-align:right;">
+              <a href="${wikiUrl}" target="_blank" rel="noopener" style="font-size:11px; color:var(--accent);">📚 Wikipediaでさらに深く調べる ↗</a>
+            </div>
+          </div>
+        </details>
+      </div>`;
+  });
+
+  container.innerHTML = html;
   updateExploreProgress();
 }
 
 function toggleSpotClear(spotId) {
   const spot = appData.spots.find(s => s.id === spotId);
   if (!spot) return;
-
   spot.cleared = !spot.cleared;
-  saveState(appData);
+  saveState();
 
-  // マーカーアイコン更新
-  const marker = spotMarkers[spot.id];
-  if (marker) {
-    const iconHtml = `<div style="
-      background:${spot.cleared ? '#8b2616' : '#665026'};
-      color:#fff; border:2px solid #ecdcb9; border-radius:50%;
-      width:28px; height:28px; display:grid; place-items:center;
-      font-size:12px; font-weight:bold; box-shadow:0 3px 6px rgba(0,0,0,0.4);
-    ">${spot.cleared ? '★' : '？'}</div>`;
-    marker.setIcon(L.divIcon({ className: 'custom-pin', html: iconHtml, iconSize: [28,28] }));
-  }
-
-  // 光のエフェクト
-  if (spot.cleared) {
+  rebuildMapOverlays();
+  if (spot.cleared && spot.coords) {
     const frame = document.getElementById("mapFrame");
     frame.classList.add("unlocked-anim");
     setTimeout(() => frame.classList.remove("unlocked-anim"), 1300);
     map.panTo(spot.coords);
   }
+  renderHeaderAndSpots();
+}
 
-  renderFogOfWar();
-  renderSpots();
+function focusSpot(spotId) {
+  const spot = appData.spots.find(s => s.id === spotId);
+  if (spot && spot.coords) {
+    map.setView(spot.coords, 15, { animate: true });
+    if (spotMarkers[spot.id]) spotMarkers[spot.id].openPopup();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function removeSpot(spotId) {
+  if (!confirm("このスポットをしおりから削除しますか？")) return;
+  appData.spots = appData.spots.filter(s => s.id !== spotId);
+  saveState();
+  rebuildMapOverlays();
+  renderHeaderAndSpots();
+}
+
+function openAddSpotModal() {
+  const name = prompt("追加したいスポット・お店の名前：", "");
+  if (!name || !name.trim()) return;
+  const arriveTime = prompt("予定時間（例：14:30）：", "15:00") || "";
+  const desc = prompt("ひとことメモ：", "立ち寄りスポット") || "";
+  const history = prompt("歴史やうんちくメモ（空欄でもOK）：", "") || "現地で発見したお気に入りスポット。";
+  const center = map ? map.getCenter() : { lat: appData.center[0], lng: appData.center[1] };
+
+  appData.spots.push({
+    id: "spot-" + Date.now(),
+    day: appData.spots.length ? (appData.spots[appData.spots.length - 1].day || 1) : 1,
+    arriveTime: arriveTime.trim(),
+    departTime: "",
+    transitNote: "追加立ち寄り",
+    transitMode: appData.transportMode || "walk",
+    name: name.trim(),
+    coords: [center.lat, center.lng],
+    cleared: false,
+    desc: desc.trim(),
+    lore: { history: history.trim(), trivia: "家族で見つけた穴場ポイントとして記録！" }
+  });
+  saveState();
+  rebuildMapOverlays();
+  renderHeaderAndSpots();
 }
 
 function updateExploreProgress() {
-  const total = appData.spots.length;
+  const total = appData.spots.length || 1;
   const cleared = appData.spots.filter(s => s.cleared).length;
-  const pct = Math.round((cleared / total) * 100);
-
+  const pct = appData.spots.length ? Math.round((cleared / total) * 100) : 0;
   document.getElementById("fogFill").style.width = pct + "%";
   document.getElementById("fogPercent").textContent = pct + "%";
 }
 
 /* ============================================================
-   4. 旅の10大ミッション（スタンプラリー）
+   5. 目的地検索 ＆ 複数プラン・交通手段提案エンジン
+   ============================================================ */
+function setDest(name) {
+  document.getElementById("searchDestInput").value = name;
+}
+
+// 距離計算（km）
+function calcDistanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function parseTimeMin(str) {
+  const [h, m] = (str || "09:30").split(":").map(Number);
+  return (h || 9) * 60 + (m || 0);
+}
+function fmtMinTime(totalMin) {
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = Math.round(totalMin % 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function buildGoogleMapsDirUrl(c1, c2, mode) {
+  if (!c1 || !c2) return "";
+  const gmMode = mode === "car" ? "driving" : (mode === "transit" ? "transit" : "walking");
+  return `https://www.google.com/maps/dir/?api=1&origin=${c1[0]},${c1[1]}&destination=${c2[0]},${c2[1]}&travelmode=${gmMode}`;
+}
+
+// 観光名所スコア判定（Wikipediaの候補からより観光・教養向きな場所を優先）
+function scoreSightseeingSpot(title, extract) {
+  const text = (title + " " + extract).toLowerCase();
+  let score = 0;
+  const goodWords = ["寺", "神社", "宮", "城", "城跡", "公園", "庭園", "美術館", "博物館", "記念館", "資料館", "歴史", "国宝", "重要文化財", "世界遺産", "温泉", "滝", "山", "湖", "渓谷", "展望", "通り", "街並", "市場", "橋", "大仏", "五重塔", "古墳", "遺跡", "宿場", "蔵", "海峡", "岬", "海岸", "灯台", "神社", "八幡"];
+  const skipWords = ["小学校", "中学校", "高等学校", "病院", "郵便局", "交番", "市役所", "町役場", "インターチェンジ", "ジャンクション", "トンネル", "選挙区"];
+
+  goodWords.forEach(w => { if (text.includes(w)) score += 3; });
+  skipWords.forEach(w => { if (title.includes(w)) score -= 15; });
+  if (title.endsWith("駅")) score -= 4; // 駅単体は優先度下げ
+  if (extract && extract.length > 80) score += 2;
+  return score;
+}
+
+// 解説文から「歴史」と「うんちく」を綺麗に切り分ける
+function buildLoreFromExtract(name, extract) {
+  if (!extract || extract.length < 15) {
+    return {
+      history: `${name}は地域の人々に親しまれてきたスポットです。現地の案内看板や石碑もあわせてチェックしてみましょう。`,
+      trivia: `周辺の古い通りや建物の造りに注目すると、この土地ならではの文化や歴史の面影が見つかります。`
+    };
+  }
+  const sentences = extract.split("。").filter(s => s.trim().length > 0);
+  const firstPart = sentences.slice(0, 2).join("。") + "。";
+  const secondPart = sentences.length > 2
+    ? sentences.slice(2, 4).join("。") + "。"
+    : `名称「${name}」の由来や見どころを現地で確かめながら歩くと、より記憶に残る学びになります。`;
+
+  return { history: firstPart, trivia: secondPart };
+}
+
+let lastGeneratedPlans = [];
+
+async function searchAndGeneratePlans() {
+  const query = document.getElementById("searchDestInput").value.trim();
+  if (!query) return alert("目的地・エリア名を入力してください！");
+
+  const startDate = document.getElementById("planDate").value || new Date().toISOString().slice(0, 10);
+  const days = Number(document.getElementById("planDays").value) || 1;
+  const startTime = document.getElementById("planStartTime").value || "09:30";
+  const endTime = document.getElementById("planEndTime").value || "17:30";
+  const transportPref = document.getElementById("planTransport").value || "compare";
+
+  if (parseTimeMin(endTime) <= parseTimeMin(startTime) + 60) {
+    return alert("到着/終了時間は、出発時間より1時間以上あとにしてください。");
+  }
+
+  const area = document.getElementById("planResultsArea");
+  area.innerHTML = `<div class="loading-box">🔍 「<strong>${escapeHTML(query)}</strong>」の地図座標と、周辺の歴史スポット・雑学を調査中…<br>（車・公共交通・徒歩の行程を組み立てています）</div>`;
+
+  try {
+    // 1. Nominatim で中心座標を検索
+    const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&accept-language=ja&limit=3`);
+    const nomData = await nomRes.json();
+
+    if (!nomData || nomData.length === 0) {
+      area.innerHTML = `<div class="ancient-card"><p>「${escapeHTML(query)}」の場所が見つかりませんでした。都道府県名や少し広い地名（例：「鎌倉市」「金沢」「日光」）で試してみてください。</p></div>`;
+      return;
+    }
+
+    const lat = parseFloat(nomData[0].lat);
+    const lng = parseFloat(nomData[0].lon);
+    const displayName = nomData[0].display_name.split(",")[0];
+
+    // 2. Wikipedia GeoSearch で半径12km以内の実在スポット＆解説を取得
+    const wikiUrl = `https://ja.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=30&prop=coordinates|extracts&exintro=1&explaintext=1&exsentences=4&exlimit=max&format=json&origin=*`;
+    const wikiRes = await fetch(wikiUrl);
+    const wikiJson = await wikiRes.json();
+
+    let candidates = [];
+    if (wikiJson?.query?.pages) {
+      candidates = Object.values(wikiJson.query.pages).map(p => {
+        const c = p.coordinates?.[0];
+        if (!c) return null;
+        const extract = (p.extract || "").replace(/\s+/g, " ").trim();
+        const distFromCenter = calcDistanceKm(lat, lng, c.lat, c.lon);
+        return {
+          name: p.title,
+          wikiTitle: p.title,
+          coords: [c.lat, c.lon],
+          distFromCenter,
+          extract,
+          score: scoreSightseeingSpot(p.title, extract)
+        };
+      }).filter(Boolean);
+    }
+
+    // 観光スポットらしくソート
+    candidates.sort((a, b) => b.score - a.score);
+
+    // 候補が少なすぎる場合の保険
+    if (candidates.length < 3) {
+      candidates.push(
+        { name: `${displayName} 中心街・散策エリア`, coords: [lat, lng], distFromCenter: 0, extract: `${displayName}の中心部。昔ながらの商店街や街並み、ご当地グルメが楽しめるエリアです。`, score: 5 },
+        { name: `${displayName} 歴史の散歩道`, coords: [lat + 0.008, lng + 0.008], distFromCenter: 1.1, extract: `${displayName}の自然や歴史を感じながら歩く定番の散策コースです。`, score: 4 },
+        { name: `${displayName} 展望・絶景スポット`, coords: [lat - 0.007, lng + 0.006], distFromCenter: 1.0, extract: `街を一望できる立ち寄りポイント。夕暮れや朝の時間帯が特におすすめです。`, score: 4 }
+      );
+    }
+
+    // 3. 移動手段・テーマ別に3つのプランを構築
+    const plans = [];
+    const cfg = { query, displayName, center: [lat, lng], startDate, days, startTime, endTime };
+
+    if (transportPref === "compare") {
+      plans.push(buildSinglePlan(cfg, candidates, "car", "🚗 車・ドライブ広域周遊プラン", "マイカーやレンタカー向け。少し離れた名所や絶景ポイントも含めて効率よく巡ります。", 0));
+      plans.push(buildSinglePlan(cfg, candidates, "transit", "🚃 電車＆バス 公共交通プラン", "駅からアクセスの良い名所を中心にしたプラン。乗換時間や歩きやすさも考慮しています。", 1));
+      plans.push(buildSinglePlan(cfg, candidates, "walk", "🚶 徒歩・歴史じっくり散策プラン", "中心地から歩いて回れる範囲を厳選！街の空気や路地裏の発見を楽しめます。", 2));
+    } else {
+      const mLabel = transportPref === "car" ? "🚗 車" : (transportPref === "transit" ? "🚃 公共交通" : "🚶 徒歩");
+      plans.push(buildSinglePlan(cfg, candidates, transportPref, `${mLabel}｜王道・人気名所コース`, "定番の見どころをしっかり押さえたバランス抜群の行程です。", 0));
+      plans.push(buildSinglePlan(cfg, candidates, transportPref, `${mLabel}｜歴史・教養ディープ探訪コース`, "神社仏閣・史跡・資料館など学びの深いスポットを中心に組んだコースです。", 3));
+      plans.push(buildSinglePlan(cfg, candidates, transportPref, `${mLabel}｜ゆったり穴場・のんびりコース`, "滞在時間を長めに取り、休憩や食べ歩きをしながら無理なく回れる行程です。", 2, true));
+    }
+
+    lastGeneratedPlans = plans;
+    renderPlanProposals(plans);
+
+  } catch (err) {
+    console.error(err);
+    area.innerHTML = `<div class="ancient-card"><p style="color:var(--accent);">検索中に通信エラーが発生しました（ネット接続をご確認のうえ、もう一度お試しください）。</p></div>`;
+  }
+}
+
+// 1つのプランのタイムスケジュールを組み立てる
+function buildSinglePlan(cfg, allCandidates, mode, planTitle, planDesc, offsetIdx, relaxed = false) {
+  // 移動手段による範囲制限と候補選択
+  let pool = allCandidates.filter(c => c.score > -5);
+  if (mode === "walk") {
+    const near = pool.filter(c => c.distFromCenter <= 3.2);
+    if (near.length >= 3) pool = near;
+  } else if (mode === "transit") {
+    const mid = pool.filter(c => c.distFromCenter <= 6.5);
+    if (mid.length >= 4) pool = mid;
+  }
+
+  // スポット数目安（1日あたり3〜4箇所 × 日数）
+  const spotsPerDay = relaxed ? 3 : (mode === "car" ? 4 : 3);
+  const totalNeeded = Math.min(pool.length, spotsPerDay * cfg.days);
+
+  // offsetを使ってバリエーションを出す
+  let selected = [];
+  if (offsetIdx === 3) {
+    // 歴史系優先
+    selected = [...pool].sort((a, b) => {
+      const aHist = /(寺|神社|城|史跡|資料館|博物館|宮)/.test(a.name) ? 10 : 0;
+      const bHist = /(寺|神社|城|史跡|資料館|博物館|宮)/.test(b.name) ? 10 : 0;
+      return (bHist + b.score) - (aHist + a.score);
+    }).slice(0, totalNeeded);
+  } else {
+    const startSlice = Math.min(offsetIdx, Math.max(0, pool.length - totalNeeded));
+    selected = pool.slice(startSlice, startSlice + totalNeeded);
+    // もし中心スポットが抜けてたら先頭は一番スコア高いものも混ぜる
+    if (selected.length < totalNeeded) selected = pool.slice(0, totalNeeded);
+  }
+
+  // 無駄な行ったり来たりを防ぐため、現在位置から最近傍順（Nearest Neighbor）に並び替え
+  const ordered = [];
+  const rem = [...selected];
+  if (rem.length > 0) {
+    // 中心から一番近い場所をスタートにする
+    rem.sort((a, b) => a.distFromCenter - b.distFromCenter);
+    ordered.push(rem.shift());
+    while (rem.length > 0) {
+      const cur = ordered[ordered.length - 1];
+      rem.sort((a, b) =>
+        calcDistanceKm(cur.coords[0], cur.coords[1], a.coords[0], a.coords[1]) -
+        calcDistanceKm(cur.coords[0], cur.coords[1], b.coords[0], b.coords[1])
+      );
+      ordered.push(rem.shift());
+    }
+  }
+
+  // 移動手段ごとのパラメータ
+  const speedKmh = mode === "car" ? 32 : (mode === "transit" ? 20 : 4.2);
+  const bufferMin = mode === "car" ? 10 : (mode === "transit" ? 15 : 5);
+  const stayMinBase = relaxed ? 85 : (mode === "walk" ? 65 : 60);
+
+  const startMin = parseTimeMin(cfg.startTime);
+  const endMin = parseTimeMin(cfg.endTime);
+
+  const scheduledSpots = [];
+  let totalDistKm = 0;
+  let spotIdx = 0;
+
+  for (let d = 1; d <= cfg.days; d++) {
+    let curTime = startMin;
+    const dayLimit = Math.ceil(ordered.length / cfg.days);
+    let countThisDay = 0;
+
+    while (spotIdx < ordered.length && (d === cfg.days || countThisDay < dayLimit)) {
+      const raw = ordered[spotIdx];
+      let transitNote = d === 1 && countThisDay === 0 ? "旅のスタート！" : `${d}日目の出発`;
+      let moveMin = 0;
+      let legDist = 0;
+
+      if (countThisDay > 0) {
+        const prev = scheduledSpots[scheduledSpots.length - 1];
+        legDist = calcDistanceKm(prev.coords[0], prev.coords[1], raw.coords[0], raw.coords[1]) * 1.3; // 実道路係数1.3
+        totalDistKm += legDist;
+        moveMin = Math.max(8, Math.round((legDist / speedKmh) * 60 + bufferMin));
+        const icon = mode === "car" ? "🚗 車" : (mode === "transit" ? "🚃 電車・バス" : "🚶 徒歩");
+        transitNote = `${icon} 約${moveMin}分（約${legDist.toFixed(1)}km）`;
+        curTime += moveMin;
+      }
+
+      // 終了時刻に収まるか確認（最低でも1日1スポットは入れる）
+      if (countThisDay > 0 && curTime + 40 > endMin) {
+        break;
+      }
+
+      // 昼食時間帯にかかったら少し滞在を長めに見積もる
+      const isLunch = curTime >= 11 * 60 + 30 && curTime <= 13 * 60 + 15;
+      const stay = Math.min(stayMinBase + (isLunch ? 25 : 0), Math.max(40, endMin - curTime));
+
+      const arriveStr = fmtMinTime(curTime);
+      const departStr = fmtMinTime(curTime + stay);
+      curTime += stay;
+
+      const lore = buildLoreFromExtract(raw.name, raw.extract);
+      scheduledSpots.push({
+        id: `spot-${Date.now()}-${spotIdx}-${Math.random().toString(36).slice(2,6)}`,
+        day: d,
+        arriveTime: arriveStr,
+        departTime: departStr,
+        transitNote: isLunch && countThisDay > 0 ? transitNote + " 🍽️昼食休憩含む" : transitNote,
+        transitMode: mode,
+        name: raw.name,
+        wikiTitle: raw.wikiTitle || raw.name,
+        coords: raw.coords,
+        cleared: false,
+        desc: raw.extract ? raw.extract.slice(0, 58) + "…" : `${cfg.displayName}の注目スポット`,
+        lore
+      });
+
+      spotIdx++;
+      countThisDay++;
+    }
+  }
+
+  return {
+    id: `plan-${mode}-${offsetIdx}`,
+    title: `${cfg.displayName} 探訪記`,
+    planTitle,
+    planDesc,
+    areaName: cfg.displayName,
+    startDate: cfg.startDate,
+    days: cfg.days,
+    startTime: cfg.startTime,
+    endTime: cfg.endTime,
+    transportMode: mode,
+    center: cfg.center,
+    totalDistKm: totalDistKm.toFixed(1),
+    spots: scheduledSpots
+  };
+}
+
+function renderPlanProposals(plans) {
+  const area = document.getElementById("planResultsArea");
+  area.innerHTML = `<h3 style="font-size:15px; color:var(--accent); margin:12px 0 8px;">✨ こちらの旅行プランを提案します（3案）</h3>` +
+    plans.map((p, i) => {
+      const kcalNote = p.transportMode === "walk" ? ` ・ 🔥約${Math.round(Number(p.totalDistKm) * 55)}kcal消費` : "";
+      const listHtml = p.spots.map(s => `
+        <li>
+          <span class="time-badge">${s.day}日目 ${s.arriveTime}〜${s.departTime}</span>
+          <strong>${escapeHTML(s.name)}</strong>
+          ${s.transitNote && !s.transitNote.includes("スタート") ? `<div style="font-size:11px; color:var(--brass); margin-left:6px;">↳ ${escapeHTML(s.transitNote)}</div>` : ""}
+        </li>`).join("");
+
+      return `
+        <div class="plan-card">
+          <span class="plan-badge">提案 ${i + 1}</span>
+          <h3 style="margin:2px 0 4px; font-size:16px; color:var(--accent);">${escapeHTML(p.planTitle)}</h3>
+          <p style="font-size:12px; margin:0 0 6px; color:var(--brass);">${escapeHTML(p.planDesc)}</p>
+          <div style="font-size:11.5px; font-weight:700; background:#f3ead2; padding:4px 8px; border-radius:6px;">
+            📍 全${p.spots.length}スポット ・ 移動距離合計 約${p.totalDistKm}km${kcalNote}
+          </div>
+          <ul class="plan-preview-list">${listHtml}</ul>
+          <button type="button" class="primary" style="width:100%;" onclick="adoptPlan(${i})">
+            📜 このプランをしおりに採用＆ミッション10個を作る！
+          </button>
+        </div>`;
+    }).join("");
+}
+
+function adoptPlan(index) {
+  const plan = lastGeneratedPlans[index];
+  if (!plan) return;
+  if (appData.spots.length > 0 && !confirm(`現在のしおりを「${plan.planTitle}」に切り替え、専用の10大ミッションを生成しますか？`)) return;
+
+  appData.title = plan.title;
+  appData.areaName = plan.areaName;
+  appData.startDate = plan.startDate;
+  appData.days = plan.days;
+  appData.startTime = plan.startTime;
+  appData.endTime = plan.endTime;
+  appData.transportMode = plan.transportMode;
+  appData.center = plan.center;
+  appData.zoom = plan.transportMode === "car" ? 13 : 14;
+  appData.spots = JSON.parse(JSON.stringify(plan.spots));
+  appData.missions = generateMissionsForPlan(plan);
+
+  saveState();
+  rebuildMapOverlays();
+  if (map) fitAllSpots();
+  renderHeaderAndSpots();
+  renderMissions();
+
+  alert(`🎉 「${plan.planTitle}」をしおりに採用し、${plan.areaName}専用の10大ミッションを作りました！`);
+  switchTab("mapTab", document.querySelector(".tab-btn"));
+}
+
+/* ============================================================
+   6. プランに合わせた「旅の10大ミッション」自動生成エンジン
+   ============================================================ */
+function generateMissionsForPlan(plan) {
+  const spots = plan.spots || [];
+  const area = plan.areaName || "目的地";
+  const mode = plan.transportMode || "walk";
+  const missions = [];
+
+  // 1. スポット固有ミッションを最大5つ作る
+  spots.forEach((s, idx) => {
+    if (missions.length >= 5) return;
+    const n = s.name;
+    let txt = "";
+    if (/(神社|宮|八幡|稲荷)/.test(n)) {
+      txt = `「${n}」の鳥居をくぐる前に一礼し、本殿で参拝＆おみくじや絵馬をチェックする`;
+    } else if (/(寺|院|堂|大仏)/.test(n)) {
+      txt = `「${n}」の本堂や屋根の装飾・仏像の表情をじっくり観察して歴史を感じる`;
+    } else if (/(城|城跡|陣屋|遺跡)/.test(n)) {
+      txt = `「${n}」の石垣や天守跡から、昔の殿様と同じ目線で街の景色を眺める`;
+    } else if (/(公園|庭園|山|滝|湖|海岸|展望)/.test(n)) {
+      txt = `「${n}」で深呼吸をして、一番気持ちいい絶景アングルを見つける`;
+    } else if (/(美術館|博物館|資料館|記念館)/.test(n)) {
+      txt = `「${n}」の中で「これはすごい！」と思った展示を家族に1つプレゼンする`;
+    } else if (/(市場|通り|街|商店街|温泉)/.test(n)) {
+      txt = `「${n}」で地元ならではの香りや食べ歩き・名物スイーツを味わう`;
+    } else {
+      txt = `「${n}」に到着したら、現地の歴史看板や建物の特徴を1つ見つける`;
+    }
+    missions.push({ id: `m-${Date.now()}-${idx}`, text: txt, cleared: false });
+  });
+
+  // 2. 移動手段・時間設定に合わせたミッション
+  if (mode === "car") {
+    missions.push({ id: `m-mode1`, text: `ドライブの途中で${area}の道の駅やご当地看板・SAに立ち寄る`, cleared: false });
+    missions.push({ id: `m-mode2`, text: `車内で${area}の歴史うんちくを1つ読み上げてクイズ大会をする`, cleared: false });
+  } else if (mode === "transit") {
+    missions.push({ id: `m-mode1`, text: `${area}の駅やバス停で、ご当地の駅名標や記念スタンプを探す`, cleared: false });
+    missions.push({ id: `m-mode2`, text: `電車やバスの車窓から見える${area}の風景を1枚写真に残す`, cleared: false });
+  } else {
+    missions.push({ id: `m-mode1`, text: `徒歩で路地裏を歩きながら、古いマンホールや昔ながらの看板を発見する`, cleared: false });
+    missions.push({ id: `m-mode2`, text: `歩いた軌跡（青い線）で地図の霧を晴らし、踏破率をアップさせる`, cleared: false });
+  }
+
+  // 3. 旅の教養＆思い出コンプリート系で10個に揃える
+  const fillers = [
+    `${area}の名物グルメまたは郷土料理を家族でシェアして食べる`,
+    `出発予定（${plan.startTime || "朝"}）に合わせて元気に出発し、旅の始まりを宣言する`,
+    `${area}の伝統工芸品やご当地お土産（自分たちへの記念品）を1つ見つける`,
+    `家族の笑顔が写った「今日のベストショット」をスクラップ帳に貼る`,
+    `道中で見つけた珍しい花・動物・面白い石碑をカメラに収める`,
+    `しおりの「歴史と雑学の書」を最低3つ読んで豆知識をマスターする`
+  ];
+
+  let fIdx = 0;
+  while (missions.length < 10 && fIdx < fillers.length) {
+    missions.push({ id: `m-fill-${fIdx}`, text: fillers[fIdx], cleared: false });
+    fIdx++;
+  }
+
+  return missions.slice(0, 10);
+}
+
+function regenerateMissionsFromCurrent() {
+  if (!confirm("現在のしおりの内容から、10大ミッションを新しく作り直しますか？")) return;
+  appData.missions = generateMissionsForPlan(appData);
+  saveState();
+  renderMissions();
+}
+
+/* ============================================================
+   7. ミッション表示・スタンプ操作
    ============================================================ */
 function renderMissions() {
   const container = document.getElementById("missionsList");
   const clearedCount = appData.missions.filter(m => m.cleared).length;
-
   document.getElementById("missionScore").textContent = `${clearedCount} / ${appData.missions.length} 達成`;
 
   container.innerHTML = appData.missions.map((m, idx) => `
     <div class="mission-item ${m.cleared ? 'cleared' : ''}">
-      <div style="font-size:13px; flex:1;">
-        <strong>第${idx + 1}問：</strong> ${m.text}
+      <div style="font-size:12.5px; flex:1;">
+        <strong>第${idx + 1}問：</strong> ${escapeHTML(m.text)}
       </div>
-      <div>
-        ${m.cleared 
+      <div style="display:flex; align-items:center; gap:6px;">
+        ${m.cleared
           ? `<div class="stamp-seal" onclick="toggleMission('${m.id}')" title="タップで取消">踏破</div>`
-          : `<button type="button" onclick="toggleMission('${m.id}')">達成！</button>`
+          : `<button type="button" class="mini" onclick="toggleMission('${m.id}')">達成！</button>`
         }
       </div>
     </div>
@@ -784,18 +1634,25 @@ function toggleMission(missionId) {
   const m = appData.missions.find(x => x.id === missionId);
   if (!m) return;
   m.cleared = !m.cleared;
-  saveState(appData);
+  saveState();
+  renderMissions();
+}
+
+function addCustomMission() {
+  const txt = prompt("新しいミッションを入力してください：", "");
+  if (!txt || !txt.trim()) return;
+  appData.missions.push({ id: "m-" + Date.now(), text: txt.trim(), cleared: false });
+  saveState();
   renderMissions();
 }
 
 /* ============================================================
-   5. スクラップブック（写真思い出保存）
+   8. スクラップブック（写真・思い出保存）
    ============================================================ */
 document.getElementById("photoInput").addEventListener("change", function(e) {
   const file = e.target.files[0];
   if (!file) return;
-
-  const memo = prompt("この思い出のひとことメモを入力：", "素敵な景色！");
+  const memo = prompt("この思い出のひとことメモを入力：", "素敵な発見！");
   if (memo === null) return;
 
   const reader = new FileReader();
@@ -813,14 +1670,16 @@ document.getElementById("photoInput").addEventListener("change", function(e) {
         id: Date.now(),
         dataUrl: canvas.toDataURL("image/jpeg", 0.75),
         memo: memo.trim() || "旅の思い出",
+        date: new Date().toLocaleDateString("ja-JP"),
         rot: (Math.random() * 6 - 3).toFixed(1)
       });
-      localStorage.setItem("tabi_scraps", JSON.stringify(scraps));
+      localStorage.setItem(SCRAP_KEY, JSON.stringify(scraps));
       renderScraps();
     };
     img.src = evt.target.result;
   };
   reader.readAsDataURL(file);
+  e.target.value = "";
 });
 
 function renderScraps() {
@@ -832,24 +1691,34 @@ function renderScraps() {
   box.innerHTML = scraps.map(s => `
     <div class="polaroid" style="--rot: ${s.rot}deg;">
       <img src="${s.dataUrl}" alt="思い出">
-      <div class="polaroid-cap">${s.memo}</div>
+      <div class="polaroid-cap">${escapeHTML(s.memo)}<br><span style="font-size:10px; color:var(--brass);">${escapeHTML(s.date || "")}</span></div>
+      <button type="button" onclick="deleteScrap(${s.id})" style="position:absolute; top:2px; right:2px; padding:0 5px; font-size:10px; opacity:0.7;">×</button>
     </div>
   `).join("");
 }
 
+function deleteScrap(id) {
+  if (!confirm("この写真をスクラップ帳から削除しますか？")) return;
+  scraps = scraps.filter(s => s.id !== id);
+  localStorage.setItem(SCRAP_KEY, JSON.stringify(scraps));
+  renderScraps();
+}
+
 /* ============================================================
-   6. 家族用LINEレポート出力
+   9. 家族共有（LINE・URL共有・JSONバックアップ）
    ============================================================ */
 function copyFamilyReport() {
-  const clearedSpots = appData.spots.filter(s => s.cleared).map(s => `・${s.name}`).join("\n") || "（まだなし）";
-  const clearedMissions = appData.missions.filter(m => m.cleared).map(m => `💮 ${m.text}`).join("\n") || "（まだなし）";
   const pct = document.getElementById("fogPercent").textContent;
+  const spotLines = appData.spots.map((s, i) =>
+    `${s.cleared ? '💮' : '📍'} ${s.day || 1}日目 ${s.arriveTime || ''} ${s.name}`
+  ).join("\n");
+  const mDone = appData.missions.filter(m => m.cleared).length;
 
-  const txt = `📜【${appData.title}】冒険進捗レポート\n` +
-    `🧭 現在の探索踏破率：${pct}\n\n` +
-    `【踏破した拠点】\n${clearedSpots}\n\n` +
-    `【達成したミッション】\n${clearedMissions}\n\n` +
-    `家族みんなで次の目的地へ出発しよう！`;
+  const txt = `📜【${appData.title}】旅のしおり＆進捗\n` +
+    `📅 ${appData.startDate || ""}（${appData.days || 1}日間） ${appData.startTime}〜${appData.endTime}\n` +
+    `🧭 踏破率：${pct} ｜ 🎯 ミッション：${mDone}/${appData.missions.length}達成\n\n` +
+    `【行程・スポット】\n${spotLines}\n\n` +
+    `アプリURL：\n${location.origin + location.pathname}`;
 
   if (navigator.clipboard) {
     navigator.clipboard.writeText(txt).then(() => alert("LINE用テキストをコピーしました！家族に送ってみよう。"));
@@ -858,10 +1727,62 @@ function copyFamilyReport() {
   }
 }
 
-// 起動
+function copyShareUrl() {
+  try {
+    const shareObj = { ...appData, trailCoords: [] }; // 軌跡を除いたしおり＋ミッションを共有
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
+    const url = `${location.origin}${location.pathname}#plan=${b64}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => alert("家族共有用URLをコピーしました！\nこのURLをLINEなどで家族に送って開いてもらうと、同じしおり＆ミッションが読み込まれます。"));
+    } else {
+      prompt("このURLをコピーして家族に送ってください：", url);
+    }
+  } catch (e) {
+    alert("共有URLの作成に失敗しました。スポットが多い場合は「データファイル保存(JSON)」をお使いください。");
+  }
+}
+
+function exportBackupJson() {
+  const payload = { appData, scraps, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tabi-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackupJson(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.appData) { appData = data.appData; saveState(); }
+      if (data.scraps) { scraps = data.scraps; localStorage.setItem(SCRAP_KEY, JSON.stringify(scraps)); }
+      rebuildMapOverlays();
+      fitAllSpots();
+      renderHeaderAndSpots();
+      renderMissions();
+      renderScraps();
+      alert("家族の旅データを読み込みました！");
+    } catch (e) {
+      alert("ファイルの読み込みに失敗しました。");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   10. 起動初期化
+   ============================================================ */
 window.addEventListener("DOMContentLoaded", () => {
+  const dateInput = document.getElementById("planDate");
+  if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+
   initMap();
-  renderSpots();
+  renderHeaderAndSpots();
   renderMissions();
   renderScraps();
 });
