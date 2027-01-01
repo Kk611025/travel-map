@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tabi Atlas - 旅の地図とスクラップブック</title>
+<!-- ホーム画面・ショートカット用アイコン設定 -->
+<link rel="apple-touch-icon" sizes="512x512" href="icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e3a3f'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23d4a359' stroke-width='3'/%3E%3Cpolygon points='50,16 58,50 50,44 42,50' fill='%23c84b31'/%3E%3Cpolygon points='50,84 58,50 50,56 42,50' fill='%23f5efe6'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23d4a359'/%3E%3C/svg%3E">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
@@ -50,11 +54,9 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 1;
-  /* 上品なモダン・アンティーク地図トーン */
   filter: sepia(0.24) contrast(1.04) brightness(0.98) saturate(0.88);
 }
 
-/* 左上：ミニマルな現在ステータスバー */
 .hud-pill {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -91,7 +93,6 @@ html, body {
   flex-shrink: 0;
 }
 
-/* 右上：地図操作ボタン */
 .hud-actions {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -118,7 +119,6 @@ html, body {
 }
 .icon-circle-btn:active { transform: scale(0.92); }
 
-/* 現在地マーカー（光るオーブ） */
 @keyframes pulseOrb {
   0% { box-shadow: 0 0 0 0 rgba(36, 106, 115, 0.65); }
   70% { box-shadow: 0 0 0 16px rgba(36, 106, 115, 0); }
@@ -188,7 +188,6 @@ html, body {
 }
 .radial-hub.open .radial-trigger .tri-lbl { display: none; }
 
-/* 展開する円形メニューアイテム */
 .radial-item {
   position: absolute;
   top: 5px;
@@ -233,7 +232,6 @@ html, body {
   opacity: 1;
   pointer-events: auto;
 }
-/* 5方向へのサークル展開座標（半円アーチ） */
 .radial-hub.open .radial-item:nth-child(1) { transform: translate(-112px, -28px) scale(1); transition-delay: 0.02s; }
 .radial-hub.open .radial-item:nth-child(2) { transform: translate(-66px, -90px) scale(1); transition-delay: 0.05s; }
 .radial-hub.open .radial-item:nth-child(3) { transform: translate(0px, -116px) scale(1); transition-delay: 0.08s; }
@@ -241,7 +239,7 @@ html, body {
 .radial-hub.open .radial-item:nth-child(5) { transform: translate(112px, -28px) scale(1); transition-delay: 0.14s; }
 
 /* =========================================
-   ボトムシートパネル（タブ表示エリア）
+   ボトムシートパネル
    ========================================= */
 .sheet-overlay {
   position: fixed;
@@ -323,7 +321,7 @@ html, body {
 .tab-view.active { display: block; }
 
 /* =========================================
-   共通UIパーツ（クリーン・モダン）
+   共通UIパーツ
    ========================================= */
 .card {
   background: var(--surface-solid);
@@ -380,6 +378,7 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  text-decoration: none;
 }
 .btn.primary {
   background: var(--accent);
@@ -414,7 +413,6 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 
-/* サブタブ切替（ピル） */
 .seg-control {
   display: flex;
   background: #ece8df;
@@ -440,7 +438,6 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
-/* タイムライン */
 .day-divider {
   font-size: 12px;
   font-weight: 700;
@@ -507,7 +504,6 @@ input:focus, select:focus, textarea:focus {
   color: #3d3933;
 }
 
-/* スポット内の小さな写真サムネ */
 .spot-mini-scraps {
   display: flex;
   gap: 6px;
@@ -522,7 +518,6 @@ input:focus, select:focus, textarea:focus {
   border: 1px solid var(--border);
 }
 
-/* ミッション */
 .mission-row {
   display: flex;
   align-items: center;
@@ -550,7 +545,6 @@ input:focus, select:focus, textarea:focus {
   flex-shrink: 0;
 }
 
-/* スクラップブック（雑誌・ポラロイド風） */
 .scrap-masonry {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -583,7 +577,6 @@ input:focus, select:focus, textarea:focus {
   line-height: 1.4;
 }
 
-/* 過去の旅行記カード */
 .archive-card {
   background: #fff;
   border: 1px solid var(--border);
@@ -616,6 +609,54 @@ input:focus, select:focus, textarea:focus {
 .archive-body {
   padding: 12px 14px;
   font-size: 12.5px;
+}
+
+/* アイコンメーカー */
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.icon-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: #f6f3ec;
+  cursor: pointer;
+}
+.icon-choice.selected {
+  border-color: var(--accent);
+  background: #fff6f4;
+}
+.icon-choice img {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+}
+.icon-choice span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.icon-preview-stage {
+  text-align: center;
+  background: #f4f1ea;
+  border-radius: 12px;
+  padding: 14px;
+}
+.icon-preview-stage img {
+  width: 136px;
+  height: 136px;
+  border-radius: 30px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  display: block;
+  margin: 0 auto 10px;
 }
 </style>
 </head>
@@ -674,7 +715,7 @@ input:focus, select:focus, textarea:focus {
 
     <div class="sheet-body">
 
-      <!-- 1. 旅のしおり（当日ガイド・歴史うんちく） -->
+      <!-- 1. 旅のしおり -->
       <div id="shioriTab" class="tab-view">
         <div class="card" style="background:#f9f6ef;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -688,7 +729,7 @@ input:focus, select:focus, textarea:focus {
         <div id="spotsList"></div>
       </div>
 
-      <!-- 2. プラン作成（出発地・目的地検索・時間＆交通手段提案） -->
+      <!-- 2. プラン作成 -->
       <div id="planTab" class="tab-view">
         <div class="card">
           <div class="field">
@@ -762,7 +803,6 @@ input:focus, select:focus, textarea:focus {
           <button type="button" class="seg-btn" id="segArchiveBtn" onclick="switchScrapSub('archive')">📚 過去の旅行記</button>
         </div>
 
-        <!-- 今回のスクラップ -->
         <div id="scrapCurrentView">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -783,7 +823,6 @@ input:focus, select:focus, textarea:focus {
           <div id="polaroidList" class="scrap-masonry"></div>
         </div>
 
-        <!-- 過去の旅行記ライブラリ -->
         <div id="scrapArchiveView" style="display:none;">
           <div id="archiveList"></div>
         </div>
@@ -804,8 +843,26 @@ input:focus, select:focus, textarea:focus {
         <div id="missionsList"></div>
       </div>
 
-      <!-- 5. 家族共有・設定 -->
+      <!-- 5. 共有・アイコン・設定 -->
       <div id="shareTab" class="tab-view">
+        <!-- ★ ショートカットアイコン作成機能 -->
+        <div class="card">
+          <strong style="font-size:14px; display:block; margin-bottom:4px;">🎨 旅行記ショートカットアイコン</strong>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+            好きなデザインを選んで保存し、iPhoneの「ショートカット」アプリやホーム画面アイコンに使えます！
+          </div>
+          <div class="icon-picker-grid" id="iconPickerGrid"></div>
+          <div class="icon-preview-stage">
+            <img id="iconMainPreview" alt="アイコンプレビュー">
+            <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+              ※iPhoneは上の画像を<strong>長押し →「写真に保存」</strong>でも保存できます
+            </div>
+            <a id="iconDownloadLink" class="btn primary sm" download="icon.png" style="width:100%;">
+              📥 アイコン画像 (icon.png) を保存
+            </a>
+          </div>
+        </div>
+
         <div class="card">
           <strong style="font-size:14px; display:block; margin-bottom:10px;">👨‍👩‍👧‍👦 家族との共有・バックアップ</strong>
           <div style="display:flex; flex-direction:column; gap:8px;">
@@ -838,7 +895,6 @@ input:focus, select:focus, textarea:focus {
     </div>
   </section>
 
-  <!-- 特定のスポットへの写真投稿用 hidden input -->
   <input type="file" id="spotPhotoInput" accept="image/*" style="display:none">
 
 <script>
@@ -863,7 +919,7 @@ const DEFAULT_TRIP = {
   zoom: 14,
   journalComment: "",
   trailCoords: [],
-  scraps: [], // { id, spotId, spotName, dataUrl, memo, date }
+  scraps: [],
   spots: [
     {
       id: "spot-1", day: 1, arriveTime: "09:30", departTime: "11:00",
@@ -917,7 +973,6 @@ function escapeHTML(str) {
 }
 
 function loadCurrentTrip() {
-  // 共有URLチェック
   try {
     if (location.hash && location.hash.startsWith("#plan=")) {
       const jsonStr = decodeURIComponent(escape(atob(location.hash.slice(6))));
@@ -940,7 +995,6 @@ function loadCurrentTrip() {
       if (!Array.isArray(parsed.trailCoords)) parsed.trailCoords = [];
       return parsed;
     }
-    // 旧バージョンデータからの引き継ぎ
     const oldRaw = localStorage.getItem("tabi_adventure_v2");
     if (oldRaw) {
       const old = JSON.parse(oldRaw);
@@ -964,12 +1018,8 @@ function loadArchives() {
 let appData = loadCurrentTrip();
 let archives = loadArchives();
 
-function saveCurrent() {
-  localStorage.setItem(KEY_CURRENT, JSON.stringify(appData));
-}
-function saveArchives() {
-  localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
-}
+function saveCurrent() { localStorage.setItem(KEY_CURRENT, JSON.stringify(appData)); }
+function saveArchives() { localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives)); }
 
 /* ============================================================
    2. サークルメニュー & ボトムシート操作
@@ -995,7 +1045,7 @@ const TAB_TITLES = {
   planTab: "🧭 旅プラン作成",
   scrapTab: "📷 スクラップ＆旅行記",
   missionTab: "🎯 旅の10大ミッション",
-  shareTab: "⚙️ 家族共有・設定"
+  shareTab: "⚙️ 共有・アイコン・設定"
 };
 
 function openTab(tabId) {
@@ -1006,10 +1056,8 @@ function openTab(tabId) {
   document.getElementById("sheetOverlay").classList.add("open");
   document.getElementById("sheetPanel").classList.add("open");
 
-  if (tabId === "scrapTab") {
-    renderScraps();
-    renderArchives();
-  }
+  if (tabId === "scrapTab") { renderScraps(); renderArchives(); }
+  if (tabId === "shareTab") { initIconStudio(); }
 }
 
 function closeSheet() {
@@ -1021,24 +1069,12 @@ function closeSheet() {
 /* ============================================================
    3. フルスクリーン地図・GPS・軌跡・RPGフォグ演出
    ============================================================ */
-let map;
-let fogLayer;
-let spotMarkers = {};
-let originMarker = null;
-let routeLine = null;
-let trailLine = null;
-let playerMarker = null;
-let userCoords = null;
+let map, fogLayer, spotMarkers = {}, originMarker = null, routeLine = null, trailLine = null, playerMarker = null, userCoords = null;
 
 function initMap() {
   map = L.map("map", { zoomControl: false, attributionControl: false })
     .setView(appData.center || [35.0, 135.78], appData.zoom || 14);
-
-  // 洗練された CartoDB Voyager タイル
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19
-  }).addTo(map);
-
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 19 }).addTo(map);
   rebuildMapOverlays();
   startTrackingLocation();
 }
@@ -1056,8 +1092,7 @@ function rebuildMapOverlays() {
     const oIcon = L.divIcon({
       className: "origin-pin",
       html: `<div style="background:#246a73; color:#fff; border:2px solid #fff; border-radius:8px; padding:2px 6px; font-size:10px; font-weight:700; white-space:nowrap; box-shadow:0 3px 8px rgba(0,0,0,0.3);">出発</div>`,
-      iconSize: [36, 20],
-      iconAnchor: [18, 10]
+      iconSize: [36, 20], iconAnchor: [18, 10]
     });
     originMarker = L.marker(appData.originCoords, { icon: oIcon }).addTo(map);
     originMarker.bindPopup(`<b>出発地：${escapeHTML(appData.originName || "スタート")}</b>`);
@@ -1092,14 +1127,8 @@ function rebuildMapOverlays() {
   });
 
   if (routePts.length >= 2) {
-    routeLine = L.polyline(routePts, {
-      color: "#b8432e",
-      weight: 3,
-      dashArray: "6, 8",
-      opacity: 0.72
-    }).addTo(map);
+    routeLine = L.polyline(routePts, { color: "#b8432e", weight: 3, dashArray: "6, 8", opacity: 0.72 }).addTo(map);
   }
-
   renderTrailAndFog();
 }
 
@@ -1115,18 +1144,13 @@ function renderTrailAndFog() {
   if (trailLine) { map.removeLayer(trailLine); trailLine = null; }
   const showTrail = document.getElementById("toggleTrail")?.checked ?? true;
   if (showTrail && (appData.trailCoords || []).length >= 2) {
-    trailLine = L.polyline(appData.trailCoords, {
-      color: "#246a73",
-      weight: 4,
-      opacity: 0.85
-    }).addTo(map);
+    trailLine = L.polyline(appData.trailCoords, { color: "#246a73", weight: 4, opacity: 0.85 }).addTo(map);
   }
   renderFogOfWar();
 }
 
 function startTrackingLocation() {
   if (!navigator.geolocation) return;
-
   navigator.geolocation.getCurrentPosition(
     pos => {
       userCoords = [pos.coords.latitude, pos.coords.longitude];
@@ -1185,11 +1209,8 @@ function updatePlayerMarker(latlng) {
 }
 
 function locateUser(showAlert = false) {
-  if (userCoords) {
-    map.setView(userCoords, 16, { animate: true });
-  } else if (showAlert) {
-    alert("現在地を取得中、またはブラウザの位置情報が許可されていません。");
-  }
+  if (userCoords) map.setView(userCoords, 16, { animate: true });
+  else if (showAlert) alert("現在地を取得中、またはブラウザの位置情報が許可されていません。");
 }
 
 function fitAllSpots() {
@@ -1222,21 +1243,14 @@ function renderFogOfWar() {
       m.off("move resize zoomend", this._draw, this);
     },
     _draw: function() {
-      const c = this._canvas;
-      const m = this._map;
-      const size = m.getSize();
-      const bounds = m.getBounds();
+      const c = this._canvas, m = this._map, size = m.getSize(), bounds = m.getBounds();
       const topLeft = m.latLngToLayerPoint(bounds.getNorthWest());
-
-      c.width = size.x;
-      c.height = size.y;
+      c.width = size.x; c.height = size.y;
       L.DomUtil.setPosition(c, topLeft);
-
       const ctx = c.getContext("2d");
       ctx.clearRect(0, 0, size.x, size.y);
       ctx.fillStyle = "rgba(25, 28, 32, 0.56)";
       ctx.fillRect(0, 0, size.x, size.y);
-
       ctx.globalCompositeOperation = "destination-out";
 
       const punch = (coords, r) => {
@@ -1257,7 +1271,6 @@ function renderFogOfWar() {
         if (idx % 2 === 0 || idx === appData.trailCoords.length - 1) punch(pt, 55);
       });
       if (userCoords) punch(userCoords, 95);
-
       ctx.globalCompositeOperation = "source-over";
     }
   });
@@ -1267,7 +1280,7 @@ function renderFogOfWar() {
 }
 
 /* ============================================================
-   4. しおり・踏破・スポットごとの思い出写真投稿
+   4. しおり・踏破・スポット写真記録
    ============================================================ */
 function renderShioriAndHud() {
   const total = appData.spots.length;
@@ -1284,21 +1297,15 @@ function renderShioriAndHud() {
 
   const box = document.getElementById("spotsList");
   if (!appData.spots.length) {
-    box.innerHTML = `<div class="card"><p style="font-size:13px; color:var(--muted);">まだ予定がありません。メニューの「🧭 プラン作成」から行き先を検索して作ってみましょう！</p></div>`;
+    box.innerHTML = `<div class="card"><p style="font-size:13px; color:var(--muted);">まだ予定がありません。「🧭 プラン作成」から行き先を検索して作ってみましょう！</p></div>`;
     return;
   }
 
-  let html = "";
-  let curDay = 0;
-
+  let html = "", curDay = 0;
   appData.spots.forEach((spot, idx) => {
     const d = spot.day || 1;
-    if (d !== curDay) {
-      curDay = d;
-      html += `<div class="day-divider">📅 ${d}日目のタイムライン</div>`;
-    }
+    if (d !== curDay) { curDay = d; html += `<div class="day-divider">📅 ${d}日目のタイムライン</div>`; }
 
-    // 移動区間表示
     const prevCoords = idx === 0 ? appData.originCoords : appData.spots[idx - 1].coords;
     if (spot.transitNote && (idx > 0 || appData.originCoords)) {
       const gmUrl = buildGoogleMapsDirUrl(prevCoords, spot.coords, spot.transitMode || appData.transportMode);
@@ -1325,18 +1332,13 @@ function renderShioriAndHud() {
               ${spot.cleared ? "踏破済 ✓" : "訪れた！"}
             </button>
             <div style="display:flex; gap:4px;">
-              <button type="button" class="btn sm" onclick="triggerSpotPhoto('${spot.id}')" title="ここに思い出写真を残す">📷 記録</button>
-              <button type="button" class="btn sm" onclick="focusSpotOnMap('${spot.id}')" title="地図で見る">📍</button>
-              <button type="button" class="btn sm" onclick="removeSpot('${spot.id}')" title="削除">🗑</button>
+              <button type="button" class="btn sm" onclick="triggerSpotPhoto('${spot.id}')">📷 記録</button>
+              <button type="button" class="btn sm" onclick="focusSpotOnMap('${spot.id}')">📍</button>
+              <button type="button" class="btn sm" onclick="removeSpot('${spot.id}')">🗑</button>
             </div>
           </div>
         </div>
-
-        ${spotScraps.length ? `
-          <div class="spot-mini-scraps">
-            ${spotScraps.map(sc => `<img src="${sc.dataUrl}" alt="思い出" onclick="openTab('scrapTab')">`).join("")}
-          </div>` : ""}
-
+        ${spotScraps.length ? `<div class="spot-mini-scraps">${spotScraps.map(sc => `<img src="${sc.dataUrl}" alt="思い出" onclick="openTab('scrapTab')">`).join("")}</div>` : ""}
         <details class="lore-details">
           <summary>📖 歴史・教養・うんちくを見る</summary>
           <div class="lore-body">
@@ -1349,7 +1351,6 @@ function renderShioriAndHud() {
         </details>
       </div>`;
   });
-
   box.innerHTML = html;
 }
 
@@ -1390,14 +1391,9 @@ function openAddSpotModal() {
   appData.spots.push({
     id: "spot-" + Date.now(),
     day: appData.spots.length ? (appData.spots[appData.spots.length - 1].day || 1) : 1,
-    arriveTime: arriveTime.trim(),
-    departTime: "",
-    transitNote: "追加立ち寄り",
-    transitMode: appData.transportMode || "walk",
-    name: name.trim(),
-    coords: [c.lat, c.lng],
-    cleared: false,
-    desc: desc.trim(),
+    arriveTime: arriveTime.trim(), departTime: "",
+    transitNote: "追加立ち寄り", transitMode: appData.transportMode || "walk",
+    name: name.trim(), coords: [c.lat, c.lng], cleared: false, desc: desc.trim(),
     lore: { history: "旅の途中で見つけたお気に入りスポット。", trivia: "写真とコメントをスクラップに残しておこう！" }
   });
   saveCurrent();
@@ -1428,9 +1424,7 @@ async function fillOriginFromGps() {
 }
 
 function calcDistanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
@@ -1440,8 +1434,7 @@ function parseTimeMin(str) {
   return (h || 9) * 60 + (m || 0);
 }
 function fmtMinTime(totalMin) {
-  const h = Math.floor(totalMin / 60) % 24;
-  const m = Math.round(totalMin % 60);
+  const h = Math.floor(totalMin / 60) % 24, m = Math.round(totalMin % 60);
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 function buildGoogleMapsDirUrl(c1, c2, mode) {
@@ -1498,9 +1491,7 @@ async function searchAndGeneratePlans() {
   area.innerHTML = `<div class="card" style="text-align:center;">🔍 「<strong>${escapeHTML(destText)}</strong>」の地図と歴史スポットを調査中...</div>`;
 
   try {
-    // 1. 出発地（指定されている場合）の座標解決
-    let originName = "";
-    let originCoords = null;
+    let originName = "", originCoords = null;
     if (originText) {
       if (originEl.dataset.gpsCoords && (originText === "現在地" || originText.length > 1)) {
         try {
@@ -1518,7 +1509,6 @@ async function searchAndGeneratePlans() {
       }
     }
 
-    // 2. 目的地の座標検索
     const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(destText)}&accept-language=ja&limit=3`);
     const nomData = await nomRes.json();
     if (!nomData || !nomData.length) {
@@ -1526,11 +1516,9 @@ async function searchAndGeneratePlans() {
       return;
     }
 
-    const lat = parseFloat(nomData[0].lat);
-    const lng = parseFloat(nomData[0].lon);
+    const lat = parseFloat(nomData[0].lat), lng = parseFloat(nomData[0].lon);
     const displayName = nomData[0].display_name.split(",")[0];
 
-    // 3. Wikipedia GeoSearch で周辺の名所＆歴史解説を取得
     const wikiUrl = `https://ja.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=30&prop=coordinates|extracts&exintro=1&explaintext=1&exsentences=4&exlimit=max&format=json&origin=*`;
     const wikiRes = await fetch(wikiUrl);
     const wikiJson = await wikiRes.json();
@@ -1542,12 +1530,9 @@ async function searchAndGeneratePlans() {
         if (!c) return null;
         const extract = (p.extract || "").replace(/\s+/g, " ").trim();
         return {
-          name: p.title,
-          wikiTitle: p.title,
-          coords: [c.lat, c.lon],
+          name: p.title, wikiTitle: p.title, coords: [c.lat, c.lon],
           distFromCenter: calcDistanceKm(lat, lng, c.lat, c.lon),
-          extract,
-          score: scoreSightseeingSpot(p.title, extract)
+          extract, score: scoreSightseeingSpot(p.title, extract)
         };
       }).filter(Boolean);
     }
@@ -1584,7 +1569,6 @@ async function searchAndGeneratePlans() {
 }
 
 function estimateApproachMove(distKm, mode) {
-  // 出発地→現地第1スポットまでの現実的な速度計算
   if (mode === "car") {
     const spd = distKm > 60 ? 68 : (distKm > 15 ? 42 : 28);
     return Math.max(10, Math.round((distKm * 1.25 / spd) * 60 + 10));
@@ -1592,7 +1576,6 @@ function estimateApproachMove(distKm, mode) {
     const spd = distKm > 80 ? 110 : (distKm > 15 ? 45 : 22);
     return Math.max(12, Math.round((distKm * 1.2 / spd) * 60 + 15));
   } else {
-    // 徒歩モードでも出発地が5km以上遠ければ「現地まで電車移動＋現地徒歩」として計算
     if (distKm > 5) {
       const spd = distKm > 80 ? 110 : 45;
       return { min: Math.max(15, Math.round((distKm * 1.2 / spd) * 60 + 15)), hybridNote: true };
@@ -1627,8 +1610,7 @@ function buildSinglePlan(cfg, allCandidates, mode, planTitle, planDesc, offsetId
     if (selected.length < totalNeeded) selected = pool.slice(0, totalNeeded);
   }
 
-  const ordered = [];
-  const rem = [...selected];
+  const ordered = [], rem = [...selected];
   if (rem.length > 0) {
     rem.sort((a, b) => a.distFromCenter - b.distFromCenter);
     ordered.push(rem.shift());
@@ -1645,13 +1627,10 @@ function buildSinglePlan(cfg, allCandidates, mode, planTitle, planDesc, offsetId
   const speedKmh = mode === "car" ? 32 : (mode === "transit" ? 20 : 4.2);
   const bufferMin = mode === "car" ? 10 : (mode === "transit" ? 15 : 5);
   const stayMinBase = relaxed ? 85 : (mode === "walk" ? 65 : 60);
-
-  const startMin = parseTimeMin(cfg.startTime);
-  const endMin = parseTimeMin(cfg.endTime);
+  const startMin = parseTimeMin(cfg.startTime), endMin = parseTimeMin(cfg.endTime);
 
   const scheduled = [];
-  let totalDistKm = 0;
-  let spotIdx = 0;
+  let totalDistKm = 0, spotIdx = 0;
 
   for (let d = 1; d <= cfg.days; d++) {
     let curTime = startMin;
@@ -1663,7 +1642,6 @@ function buildSinglePlan(cfg, allCandidates, mode, planTitle, planDesc, offsetId
       let transitNote = d === 1 && countThisDay === 0 ? "旅のスタート" : `${d}日目のスタート`;
       let legMode = mode;
 
-      // 1日目・第1スポット＆出発地がある場合：出発地→第1スポット移動を加算
       if (d === 1 && countThisDay === 0 && cfg.originCoords) {
         const appDist = calcDistanceKm(cfg.originCoords[0], cfg.originCoords[1], raw.coords[0], raw.coords[1]);
         totalDistKm += appDist * 1.2;
@@ -1688,45 +1666,28 @@ function buildSinglePlan(cfg, allCandidates, mode, planTitle, planDesc, offsetId
 
       const isLunch = curTime >= 11 * 60 + 30 && curTime <= 13 * 60 + 15;
       const stay = Math.min(stayMinBase + (isLunch ? 20 : 0), Math.max(40, endMin - curTime));
-      const arriveStr = fmtMinTime(curTime);
-      const departStr = fmtMinTime(curTime + stay);
+      const arriveStr = fmtMinTime(curTime), departStr = fmtMinTime(curTime + stay);
       curTime += stay;
 
       scheduled.push({
         id: `spot-${Date.now()}-${spotIdx}-${Math.random().toString(36).slice(2,6)}`,
-        day: d,
-        arriveTime: arriveStr,
-        departTime: departStr,
+        day: d, arriveTime: arriveStr, departTime: departStr,
         transitNote: isLunch && countThisDay > 0 ? transitNote + " 🍽️昼食目安" : transitNote,
-        transitMode: legMode,
-        name: raw.name,
-        wikiTitle: raw.wikiTitle || raw.name,
-        coords: raw.coords,
-        cleared: false,
+        transitMode: legMode, name: raw.name, wikiTitle: raw.wikiTitle || raw.name,
+        coords: raw.coords, cleared: false,
         desc: raw.extract ? raw.extract.slice(0, 56) + "…" : `${cfg.displayName}の注目スポット`,
         lore: buildLoreFromExtract(raw.name, raw.extract)
       });
-
-      spotIdx++;
-      countThisDay++;
+      spotIdx++; countThisDay++;
     }
   }
 
   return {
-    title: `${cfg.displayName} 探訪`,
-    planTitle,
-    planDesc,
-    originName: cfg.originName,
-    originCoords: cfg.originCoords,
-    areaName: cfg.displayName,
-    startDate: cfg.startDate,
-    days: cfg.days,
-    startTime: cfg.startTime,
-    endTime: cfg.endTime,
-    transportMode: mode,
-    center: cfg.center,
-    totalDistKm: totalDistKm.toFixed(1),
-    spots: scheduled
+    title: `${cfg.displayName} 探訪`, planTitle, planDesc,
+    originName: cfg.originName, originCoords: cfg.originCoords,
+    areaName: cfg.displayName, startDate: cfg.startDate, days: cfg.days,
+    startTime: cfg.startTime, endTime: cfg.endTime, transportMode: mode,
+    center: cfg.center, totalDistKm: totalDistKm.toFixed(1), spots: scheduled
   };
 }
 
@@ -1756,8 +1717,6 @@ function renderPlanProposals(plans) {
 function adoptPlan(index) {
   const plan = lastGeneratedPlans[index];
   if (!plan) return;
-
-  // 今の旅に写真や踏破がある場合は、消えないよう自動保存する確認
   const hasProgress = (appData.scraps || []).length > 0 || appData.spots.some(s => s.cleared) || appData.journalComment;
   if (hasProgress) {
     if (confirm(`現在の旅「${appData.title}」の思い出や写真があります。\n「過去の旅行記」に保存してから新しい旅を始めますか？`)) {
@@ -1766,33 +1725,18 @@ function adoptPlan(index) {
   }
 
   appData = {
-    id: "trip-" + Date.now(),
-    title: plan.title,
-    originName: plan.originName,
-    originCoords: plan.originCoords,
-    areaName: plan.areaName,
-    startDate: plan.startDate,
-    days: plan.days,
-    startTime: plan.startTime,
-    endTime: plan.endTime,
-    transportMode: plan.transportMode,
-    center: plan.center,
-    zoom: plan.transportMode === "car" ? 13 : 14,
-    journalComment: "",
-    trailCoords: [],
-    scraps: [],
+    id: "trip-" + Date.now(), title: plan.title,
+    originName: plan.originName, originCoords: plan.originCoords,
+    areaName: plan.areaName, startDate: plan.startDate, days: plan.days,
+    startTime: plan.startTime, endTime: plan.endTime, transportMode: plan.transportMode,
+    center: plan.center, zoom: plan.transportMode === "car" ? 13 : 14,
+    journalComment: "", trailCoords: [], scraps: [],
     spots: JSON.parse(JSON.stringify(plan.spots)),
     missions: generateMissionsForPlan(plan)
   };
 
-  saveCurrent();
-  rebuildMapOverlays();
-  fitAllSpots();
-  renderShioriAndHud();
-  renderMissions();
-  renderScraps();
-  renderArchives();
-
+  saveCurrent(); rebuildMapOverlays(); fitAllSpots();
+  renderShioriAndHud(); renderMissions(); renderScraps(); renderArchives();
   alert(`🎉 「${plan.planTitle}」のしおりと10大ミッションが完成しました！`);
   openTab("shioriTab");
 }
@@ -1801,11 +1745,7 @@ function adoptPlan(index) {
    6. 10大ミッション生成＆スタンプ
    ============================================================ */
 function generateMissionsForPlan(plan) {
-  const spots = plan.spots || [];
-  const area = plan.areaName || "目的地";
-  const mode = plan.transportMode || "walk";
-  const missions = [];
-
+  const spots = plan.spots || [], area = plan.areaName || "目的地", mode = plan.transportMode || "walk", missions = [];
   spots.forEach((s, idx) => {
     if (missions.length >= 5) return;
     const n = s.name;
@@ -1849,8 +1789,7 @@ function generateMissionsForPlan(plan) {
 function regenerateMissionsFromCurrent() {
   if (!confirm("現在のしおりから10大ミッションを作り直しますか？")) return;
   appData.missions = generateMissionsForPlan(appData);
-  saveCurrent();
-  renderMissions();
+  saveCurrent(); renderMissions();
 }
 
 function renderMissions() {
@@ -1870,16 +1809,14 @@ function toggleMission(id) {
   const m = appData.missions.find(x => x.id === id);
   if (!m) return;
   m.cleared = !m.cleared;
-  saveCurrent();
-  renderMissions();
+  saveCurrent(); renderMissions();
 }
 
 function addCustomMission() {
   const txt = prompt("追加するミッション：", "");
   if (!txt || !txt.trim()) return;
   appData.missions.push({ id: "m-" + Date.now(), text: txt.trim(), cleared: false });
-  saveCurrent();
-  renderMissions();
+  saveCurrent(); renderMissions();
 }
 
 /* ============================================================
@@ -1925,17 +1862,12 @@ function processAndSavePhoto(file, spotId, spotName) {
 
       if (!Array.isArray(appData.scraps)) appData.scraps = [];
       appData.scraps.unshift({
-        id: Date.now(),
-        spotId,
-        spotName: spotName || "旅の途中",
+        id: Date.now(), spotId, spotName: spotName || "旅の途中",
         dataUrl: canvas.toDataURL("image/jpeg", 0.7),
         memo: memo.trim() || "旅の思い出",
         date: new Date().toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
       });
-      saveCurrent();
-      rebuildMapOverlays();
-      renderShioriAndHud();
-      renderScraps();
+      saveCurrent(); rebuildMapOverlays(); renderShioriAndHud(); renderScraps();
       alert("📷 スクラップ帳に思い出を追加しました！");
     };
     img.src = evt.target.result;
@@ -1943,10 +1875,7 @@ function processAndSavePhoto(file, spotId, spotName) {
   reader.readAsDataURL(file);
 }
 
-function saveTripJournal(val) {
-  appData.journalComment = val;
-  saveCurrent();
-}
+function saveTripJournal(val) { appData.journalComment = val; saveCurrent(); }
 
 function switchScrapSub(mode) {
   document.getElementById("segCurrentBtn").classList.toggle("active", mode === "current");
@@ -1979,10 +1908,7 @@ function renderScraps() {
 function deleteScrap(id) {
   if (!confirm("この写真を削除しますか？")) return;
   appData.scraps = (appData.scraps || []).filter(s => s.id !== id);
-  saveCurrent();
-  rebuildMapOverlays();
-  renderShioriAndHud();
-  renderScraps();
+  saveCurrent(); rebuildMapOverlays(); renderShioriAndHud(); renderScraps();
 }
 
 function saveToArchivesInternal(tripObj) {
@@ -1995,9 +1921,8 @@ function saveToArchivesInternal(tripObj) {
 }
 
 function archiveCurrentTrip() {
-  saveToArchivesInternal(appData);
-  renderArchives();
-  alert(`📕 「${appData.title}」を過去の旅行記に保存しました！\nいつでも「📚 過去の旅行記」タブから見返せます。`);
+  saveToArchivesInternal(appData); renderArchives();
+  alert(`📕 「${appData.title}」を過去の旅行記に保存しました！`);
   switchScrapSub("archive");
 }
 
@@ -2058,24 +1983,300 @@ function restoreArchiveToMap(idx) {
   if (!a) return;
   if (!confirm(`「${a.title}」を現在の地図・しおりに呼び出しますか？`)) return;
   appData = JSON.parse(JSON.stringify(a));
-  saveCurrent();
-  rebuildMapOverlays();
-  fitAllSpots();
-  renderShioriAndHud();
-  renderMissions();
-  renderScraps();
+  saveCurrent(); rebuildMapOverlays(); fitAllSpots();
+  renderShioriAndHud(); renderMissions(); renderScraps();
   openTab("shioriTab");
 }
 
 function deleteArchive(idx) {
   if (!confirm("この過去の旅行記を削除しますか？")) return;
-  archives.splice(idx, 1);
-  saveArchives();
-  renderArchives();
+  archives.splice(idx, 1); saveArchives(); renderArchives();
 }
 
 /* ============================================================
-   8. 共有・バックアップ・初期化
+   8. 旅行記ショートカットアイコン・スタジオ（512×512 PNG生成）
+   ============================================================ */
+const ICON_STYLES = [
+  { id: "compass", name: "コンパス", draw: drawCompassIcon },
+  { id: "scrap", name: "スクラップ帳", draw: drawScrapIcon },
+  { id: "tome", name: "革表紙の旅本", draw: drawTomeIcon }
+];
+let iconDataUrls = {};
+let selectedIconId = "compass";
+
+function initIconStudio() {
+  if (Object.keys(iconDataUrls).length === 0) {
+    ICON_STYLES.forEach(st => {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      st.draw(ctx, 512);
+      iconDataUrls[st.id] = c.toDataURL("image/png");
+    });
+  }
+  renderIconStudio();
+}
+
+function renderIconStudio() {
+  const grid = document.getElementById("iconPickerGrid");
+  if (!grid) return;
+  grid.innerHTML = ICON_STYLES.map(st => `
+    <div class="icon-choice ${selectedIconId === st.id ? "selected" : ""}" onclick="selectIconStyle('${st.id}')">
+      <img src="${iconDataUrls[st.id]}" alt="${st.name}">
+      <span>${st.name}</span>
+    </div>
+  `).join("");
+
+  const activeUrl = iconDataUrls[selectedIconId];
+  document.getElementById("iconMainPreview").src = activeUrl;
+  document.getElementById("iconDownloadLink").href = activeUrl;
+}
+
+function selectIconStyle(id) {
+  selectedIconId = id;
+  renderIconStudio();
+}
+
+// スタイル1：洗練された深緑×黄金コンパス
+function drawCompassIcon(ctx, s) {
+  const g = ctx.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, "#214247");
+  g.addColorStop(1, "#112226");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  // 背景の等高線・緯度経度リング
+  ctx.strokeStyle = "rgba(212, 163, 89, 0.14)";
+  ctx.lineWidth = 3;
+  [210, 270, 340].forEach(r => {
+    ctx.beginPath();
+    ctx.arc(s * 0.5, s * 0.5, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // 黄金のコンパス外輪
+  ctx.strokeStyle = "#d4a359";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(s / 2, s / 2, 168, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 内側点線リング
+  ctx.save();
+  ctx.strokeStyle = "rgba(245, 239, 230, 0.45)";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([8, 14]);
+  ctx.beginPath();
+  ctx.arc(s / 2, s / 2, 142, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 方位テキスト
+  ctx.fillStyle = "#e8c488";
+  ctx.font = "bold 28px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("N", s / 2, 54);
+  ctx.fillText("S", s / 2, s - 52);
+  ctx.fillText("W", 54, s / 2);
+  ctx.fillText("E", s - 54, s / 2);
+
+  // 斜めの小針
+  ctx.save();
+  ctx.translate(s / 2, s / 2);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = "rgba(212, 163, 89, 0.55)";
+  ctx.beginPath();
+  ctx.moveTo(0, -105); ctx.lineTo(18, 0); ctx.lineTo(0, 105); ctx.lineTo(-18, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-105, 0); ctx.lineTo(0, -18); ctx.lineTo(105, 0); ctx.lineTo(0, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // メインの針（北：テラコッタ赤、南：クリーム白）
+  // 北 左半・右半
+  ctx.fillStyle = "#d95338";
+  ctx.beginPath(); ctx.moveTo(s / 2, 106); ctx.lineTo(s / 2, s / 2); ctx.lineTo(s / 2 - 34, s / 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#a83620";
+  ctx.beginPath(); ctx.moveTo(s / 2, 106); ctx.lineTo(s / 2 + 34, s / 2); ctx.lineTo(s / 2, s / 2); ctx.closePath(); ctx.fill();
+
+  // 南 左半・右半
+  ctx.fillStyle = "#faf5eb";
+  ctx.beginPath(); ctx.moveTo(s / 2, s - 106); ctx.lineTo(s / 2 - 34, s / 2); ctx.lineTo(s / 2, s / 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#d6cbb5";
+  ctx.beginPath(); ctx.moveTo(s / 2, s - 106); ctx.lineTo(s / 2, s / 2); ctx.lineTo(s / 2 + 34, s / 2); ctx.closePath(); ctx.fill();
+
+  // 中心留め具
+  ctx.fillStyle = "#d4a359";
+  ctx.beginPath(); ctx.arc(s / 2, s / 2, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff8e8";
+  ctx.beginPath(); ctx.arc(s / 2, s / 2, 7, 0, Math.PI * 2); ctx.fill();
+}
+
+// スタイル2：旅のスクラップブック（古地図＋ポラロイド＋消印）
+function drawScrapIcon(ctx, s) {
+  const g = ctx.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, "#f2ead8");
+  g.addColorStop(1, "#dcccb0");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  // 古地図風グリッド＆航路破線
+  ctx.strokeStyle = "rgba(102, 80, 38, 0.14)";
+  ctx.lineWidth = 2;
+  for (let i = 80; i < s; i += 85) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
+  }
+  ctx.save();
+  ctx.strokeStyle = "#b8432e";
+  ctx.lineWidth = 6;
+  ctx.setLineDash([12, 12]);
+  ctx.beginPath();
+  ctx.moveTo(40, 430);
+  ctx.bezierCurveTo(160, 390, 320, 460, 460, 360);
+  ctx.stroke();
+  ctx.restore();
+
+  // 傾いたポラロイド写真
+  ctx.save();
+  ctx.translate(238, 250);
+  ctx.rotate(-0.11);
+  ctx.shadowColor = "rgba(30,20,10,0.28)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = "#fffdf8";
+  ctx.fillRect(-135, -155, 270, 315);
+  ctx.shadowColor = "transparent";
+
+  // ポラロイド内の旅風景（夕空・太陽・山・湖）
+  const sky = ctx.createLinearGradient(0, -135, 0, 90);
+  sky.addColorStop(0, "#246a73");
+  sky.addColorStop(1, "#e6a563");
+  ctx.fillStyle = sky;
+  ctx.fillRect(-115, -135, 230, 215);
+
+  // 太陽
+  ctx.fillStyle = "#fff3d1";
+  ctx.beginPath(); ctx.arc(45, -75, 28, 0, Math.PI * 2); ctx.fill();
+
+  // 遠くの山
+  ctx.fillStyle = "#34595e";
+  ctx.beginPath();
+  ctx.moveTo(-115, 80); ctx.lineTo(-40, -15); ctx.lineTo(35, 45); ctx.lineTo(85, 5); ctx.lineTo(115, 80);
+  ctx.closePath();
+  ctx.fill();
+
+  // 手前の山
+  ctx.fillStyle = "#1d373b";
+  ctx.beginPath();
+  ctx.moveTo(-115, 80); ctx.lineTo(-10, 20); ctx.lineTo(75, 55); ctx.lineTo(115, 35); ctx.lineTo(115, 80);
+  ctx.closePath();
+  ctx.fill();
+
+  // 下の手書き風キャプション線
+  ctx.strokeStyle = "#b8aa90";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-70, 118); ctx.lineTo(65, 118); ctx.stroke();
+  ctx.restore();
+
+  // 赤い丸い消印スタンプ
+  ctx.save();
+  ctx.translate(382, 146);
+  ctx.rotate(0.22);
+  ctx.strokeStyle = "rgba(184, 67, 46, 0.88)";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "rgba(184, 67, 46, 0.92)";
+  ctx.font = "bold 24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("TABI", 0, 0);
+  ctx.restore();
+}
+
+// スタイル3：革表紙の旅行記（ゴールド箔押し＆開いた本＆ピン）
+function drawTomeIcon(ctx, s) {
+  const g = ctx.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, "#752b1f");
+  g.addColorStop(1, "#44150e");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  // 本の背表紙
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0, 0, 68, s);
+  ctx.save();
+  ctx.strokeStyle = "#d4a359";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([10, 10]);
+  ctx.beginPath(); ctx.moveTo(78, 24); ctx.lineTo(78, s - 24); ctx.stroke();
+  ctx.restore();
+
+  // 金箔の装飾枠
+  ctx.strokeStyle = "#d4a359";
+  ctx.lineWidth = 6;
+  roundRect(ctx, 106, 52, 354, 408, 24);
+  ctx.stroke();
+
+  // 開いた旅ノート
+  ctx.fillStyle = "#faf3e3";
+  ctx.beginPath();
+  ctx.moveTo(283, 210);
+  ctx.quadraticCurveTo(215, 190, 154, 212);
+  ctx.lineTo(154, 376);
+  ctx.quadraticCurveTo(215, 354, 283, 376);
+  ctx.quadraticCurveTo(351, 354, 412, 376);
+  ctx.lineTo(412, 212);
+  ctx.quadraticCurveTo(351, 190, 283, 210);
+  ctx.closePath();
+  ctx.fill();
+
+  // 本の中央折り目
+  ctx.strokeStyle = "#cbbba0";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(283, 210); ctx.lineTo(283, 376); ctx.stroke();
+
+  // 本の上の航路点線
+  ctx.save();
+  ctx.strokeStyle = "#b8432e";
+  ctx.lineWidth = 5;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(186, 315);
+  ctx.quadraticCurveTo(240, 245, 330, 295);
+  ctx.stroke();
+  ctx.restore();
+
+  // 本の上に立つマップピン
+  ctx.fillStyle = "#d4a359";
+  ctx.beginPath();
+  ctx.arc(283, 158, 42, Math.PI * 0.82, Math.PI * 2.18);
+  ctx.lineTo(283, 244);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#44150e";
+  ctx.beginPath(); ctx.arc(283, 158, 16, 0, Math.PI * 2); ctx.fill();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ============================================================
+   9. 共有・バックアップ・初期化
    ============================================================ */
 function copyFamilyReport() {
   const cleared = appData.spots.filter(s => s.cleared).length;
@@ -2090,7 +2291,7 @@ function copyShareUrl() {
     const shareObj = { ...appData, trailCoords: [], scraps: [] };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
     const url = `${location.origin}${location.pathname}#plan=${b64}`;
-    navigator.clipboard ? navigator.clipboard.writeText(url).then(() => alert("共有URLをコピーしました！（※写真以外のしおりとミッションが共有されます）")) : prompt("URLをコピー：", url);
+    navigator.clipboard ? navigator.clipboard.writeText(url).then(() => alert("共有URLをコピーしました！")) : prompt("URLをコピー：", url);
   } catch (e) {
     alert("共有URLの生成に失敗しました。「ファイル保存」をお使いください。");
   }
@@ -2114,12 +2315,8 @@ function importBackupJson(event) {
       const d = JSON.parse(reader.result);
       if (d.appData) { appData = d.appData; saveCurrent(); }
       if (d.archives) { archives = d.archives; saveArchives(); }
-      rebuildMapOverlays();
-      fitAllSpots();
-      renderShioriAndHud();
-      renderMissions();
-      renderScraps();
-      renderArchives();
+      rebuildMapOverlays(); fitAllSpots();
+      renderShioriAndHud(); renderMissions(); renderScraps(); renderArchives();
       alert("旅データを復元しました！");
     } catch (e) { alert("読み込みに失敗しました。"); }
   };
@@ -2129,8 +2326,7 @@ function importBackupJson(event) {
 function clearTrail() {
   if (!confirm("歩いた軌跡をリセットしますか？")) return;
   appData.trailCoords = userCoords ? [userCoords] : [];
-  saveCurrent();
-  renderTrailAndFog();
+  saveCurrent(); renderTrailAndFog();
 }
 
 window.addEventListener("DOMContentLoaded", () => {
